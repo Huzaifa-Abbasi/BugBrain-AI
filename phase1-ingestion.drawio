@@ -1,0 +1,117 @@
+<mxfile host="Electron" modified="2026-10-07T23:20:00.000Z" agent="Antigravity" version="21.0.0" type="device">
+  <diagram id="phase1-ingestion-diagram" name="Phase 1: Ingestion &amp; Indexing Pipeline">
+    <mxGraphModel dx="1000" dy="1000" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1654" pageHeight="1169" adaptiveColors="auto" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- Header Title -->
+        <mxCell id="title" value="&lt;b&gt;PHASE 1: OFFLINE KNOWLEDGE INGESTION &amp;amp; INDEXING PIPELINE&lt;/b&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontStyle=1;fontSize=18;fontColor=#1A365D;" vertex="1" parent="1">
+          <mxGeometry x="327" y="28" width="1000" height="36" as="geometry" />
+        </mxCell>
+
+        <!-- Subtitle -->
+        <mxCell id="subtitle" value="Local-First Developer Edition &amp;mdash; Parsing, Sanitizing, Vectorizing &amp;amp; Packaging Incident Knowledge into Zero-Server Local Storage" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=12;fontColor=#4A5568;" vertex="1" parent="1">
+          <mxGeometry x="327" y="66" width="1000" height="24" as="geometry" />
+        </mxCell>
+
+        <!-- 1. Top Node: Corpus Sources -->
+        <mxCell id="node_sources" value="&lt;b style=&quot;font-size:13px; color:#1A365D;&quot;&gt;Public Postmortem Repositories &amp;amp; Incident Logs&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px; color:#2B6CB0;&quot;&gt;&amp;bull; &lt;b&gt;Corpus:&lt;/b&gt; GitLab, Cloudflare, Postmortem DB&lt;br&gt;&amp;bull; &lt;b&gt;Formats:&lt;/b&gt; Raw Markdown (.md), Incident JSON&lt;br&gt;&amp;bull; &lt;b&gt;Extracted:&lt;/b&gt; Historical outages, root causes &amp;amp; fix commits&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#EBF8FF;strokeColor=#3182CE;strokeWidth=2;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="577" y="125" width="500" height="100" as="geometry" />
+        </mxCell>
+
+        <!-- 2. Second Node: Schema Extraction & Normalization -->
+        <mxCell id="node_parser" value="&lt;b style=&quot;font-size:13px; color:#1A365D;&quot;&gt;Schema Extraction &amp;amp; Normalization&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px; color:#2B6CB0;&quot;&gt;&amp;bull; &lt;b&gt;AST &amp;amp; Parser:&lt;/b&gt; Markdown section parser &amp;amp; JSON schema validator&lt;br&gt;&amp;bull; &lt;b&gt;Extracts:&lt;/b&gt; Symptom summary, canonical stack trace&lt;br&gt;&amp;bull; &lt;b&gt;Isolates:&lt;/b&gt; Remediation Git patch diffs &amp;amp; commit hashes&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#EBF8FF;strokeColor=#3182CE;strokeWidth=2;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="577" y="285" width="500" height="100" as="geometry" />
+        </mxCell>
+
+        <!-- 3. Parallel Split - Left Branch: Deterministic Sanitizer -->
+        <mxCell id="node_masking" value="&lt;b style=&quot;font-size:13px; color:#1A365D;&quot;&gt;Deterministic Sanitizer&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px; color:#2B6CB0;&quot;&gt;&amp;bull; Regex masking for UUIDs, memory pointers (&lt;i&gt;0x...&lt;/i&gt;)&lt;br&gt;&amp;bull; Dynamic IP &amp;amp; timestamp scrubbing&lt;br&gt;&amp;bull; &lt;b&gt;Emits:&lt;/b&gt; SHA-256 Canonical Error Fingerprint&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#EBF8FF;strokeColor=#3182CE;strokeWidth=2;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="397" y="450" width="390" height="100" as="geometry" />
+        </mxCell>
+
+        <!-- 3. Parallel Split - Right Branch: Local Embedding Worker -->
+        <mxCell id="node_embedder" value="&lt;b style=&quot;font-size:13px; color:#1A365D;&quot;&gt;Local Embedding Worker&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px; color:#2B6CB0;&quot;&gt;&amp;bull; Local inference engine via Ollama&lt;br&gt;&amp;bull; &lt;b&gt;Model:&lt;/b&gt; nomic-embed-text (8,192 token window)&lt;br&gt;&amp;bull; &lt;b&gt;Emits:&lt;/b&gt; 768-d Normalized Dense Vector&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#EBF8FF;strokeColor=#3182CE;strokeWidth=2;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="867" y="450" width="390" height="100" as="geometry" />
+        </mxCell>
+
+        <!-- 4. Merge Node: Batch Index & Columnar Packager -->
+        <mxCell id="node_packager" value="&lt;b style=&quot;font-size:13px; color:#1A365D;&quot;&gt;Batch Index &amp;amp; Columnar Packager&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px; color:#2B6CB0;&quot;&gt;&amp;bull; Aligns 768-d vectors with postmortem metadata&lt;br&gt;&amp;bull; Generates inverted index for hash lookups&lt;br&gt;&amp;bull; &lt;b&gt;Atomic writer:&lt;/b&gt; Partition writer for zero-server embedded storage&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fillColor=#EBF8FF;strokeColor=#3182CE;strokeWidth=2;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="577" y="615" width="500" height="105" as="geometry" />
+        </mxCell>
+
+        <!-- 5. Output Anchor Cylinder: Local Embedded Store -->
+        <mxCell id="node_anchor_db" value="&lt;b style=&quot;font-size:14px; color:#1A202C;&quot;&gt;[ANCHOR DB-1] Local Embedded Store&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px; color:#2D3748;&quot;&gt;&amp;bull; &lt;b&gt;Engine:&lt;/b&gt; LanceDB / SQLite-vec (Zero-Server)&lt;br&gt;&amp;bull; &lt;b&gt;Artifacts:&lt;/b&gt; ./storage/vectors.lance &amp;amp; ./storage/fingerprints.db&lt;br&gt;&amp;bull; &lt;b&gt;Guarantee:&lt;/b&gt; 100% local disk file, zero open network ports&lt;/font&gt;" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;fillColor=#EDF2F7;strokeColor=#4A5568;strokeWidth=2;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="577" y="785" width="500" height="115" as="geometry" />
+        </mxCell>
+
+        <!-- 6. Off-Page Connector Tag: Link Badge to Phase 2 -->
+        <mxCell id="node_link_badge" value="&lt;b style=&quot;font-size:12px; color:#1A365D;&quot;&gt;&amp;gt;&amp;gt; Feeds into Phase 2 via In-Process C-ABI Interface&lt;/b&gt;" style="rounded=1;dashed=1;dashPattern=8 4;whiteSpace=wrap;html=1;fillColor=#EBF8FF;strokeColor=#3182CE;strokeWidth=2;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="617" y="945" width="420" height="45" as="geometry" />
+        </mxCell>
+
+        <!-- Side Highlight Summary Box -->
+        <mxCell id="phase1_summary" value="&lt;b style=&quot;font-size:12px; color:#1A365D;&quot;&gt;Pipeline Architecture Guarantees&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px; color:#2D3748;&quot;&gt;&amp;bull; &lt;b&gt;Offline Preparation:&lt;/b&gt; Executed ahead-of-time so editor runtime requires 0 build overhead.&lt;br&gt;&amp;bull; &lt;b&gt;Dual Storage Modality:&lt;/b&gt; Dense vector space for semantic similarity + SHA-256 table for instant exact hits.&lt;br&gt;&amp;bull; &lt;b&gt;Zero Server Footprint:&lt;/b&gt; Pure embedded columnar files mapped directly into memory.&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F7FAFC;strokeColor=#CBD5E0;strokeWidth=1.5;align=left;spacingLeft=15;spacingRight=15;" vertex="1" parent="1">
+          <mxGeometry x="1120" y="615" width="450" height="105" as="geometry" />
+        </mxCell>
+
+        <!-- Legend Box (Bottom Left) -->
+        <mxCell id="legend_bg" value="&lt;b&gt;LEGEND &amp;amp; SYSTEM ROLES&lt;/b&gt;" style="swimlane;startSize=26;fillColor=#F7FAFC;strokeColor=#CBD5E0;strokeWidth=1.5;html=1;fontSize=11;fontColor=#2D3748;align=center;" vertex="1" parent="1">
+          <mxGeometry x="80" y="800" width="320" height="180" as="geometry" />
+        </mxCell>
+        <mxCell id="legend_item_logic" value="Ingestion &amp;amp; Logic Blocks" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EBF8FF;strokeColor=#3182CE;strokeWidth=1.5;fontSize=11;fontColor=#1A365D;" vertex="1" parent="legend_bg">
+          <mxGeometry x="15" y="38" width="290" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="legend_item_db" value="Terminal Anchor Cylinder [DB-1]" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EDF2F7;strokeColor=#4A5568;strokeWidth=1.5;fontSize=11;fontColor=#1A202C;" vertex="1" parent="legend_bg">
+          <mxGeometry x="15" y="78" width="290" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="legend_item_link" value="Off-Page Interface Anchor Tag" style="rounded=1;dashed=1;dashPattern=8 4;whiteSpace=wrap;html=1;fillColor=#EBF8FF;strokeColor=#3182CE;strokeWidth=1.5;fontSize=11;fontColor=#1A365D;" vertex="1" parent="legend_bg">
+          <mxGeometry x="15" y="118" width="290" height="30" as="geometry" />
+        </mxCell>
+
+        <!-- Scope Box (Below Legend) -->
+        <mxCell id="scope_box" value="&lt;b&gt;Scope:&lt;/b&gt; Phase 1 Offline Knowledge Ingestion Pipeline&lt;br&gt;&lt;b&gt;Engine:&lt;/b&gt; Ollama nomic-embed-text (768-d) + LanceDB / SQLite-vec&lt;br&gt;&lt;b&gt;Security:&lt;/b&gt; 100% Local Disk Storage &amp;bull; Zero Network Egress" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F7FAFC;strokeColor=#CBD5E0;strokeWidth=1.5;align=left;spacingLeft=12;fontSize=11;fontColor=#4A5568;" vertex="1" parent="1">
+          <mxGeometry x="80" y="1000" width="320" height="75" as="geometry" />
+        </mxCell>
+
+        <!-- CONNECTORS / EDGES -->
+
+        <!-- Edge 1: node_sources -> node_parser -->
+        <mxCell id="edge_sources_parser" value="Raw Incident Corpus" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=11;fontStyle=1;fontColor=#2B6CB0;strokeColor=#3182CE;strokeWidth=2;" edge="1" parent="1" source="node_sources" target="node_parser">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Edge 2: node_parser -> node_masking (Left Branch) -->
+        <mxCell id="edge_parser_masking" value="Error Signatures" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=11;fontStyle=1;fontColor=#2B6CB0;strokeColor=#3182CE;strokeWidth=2;exitX=0.25;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="node_parser" target="node_masking">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Edge 3: node_parser -> node_embedder (Right Branch) -->
+        <mxCell id="edge_parser_embedder" value="Symptom Text" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=11;fontStyle=1;fontColor=#2B6CB0;strokeColor=#3182CE;strokeWidth=2;exitX=0.75;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="node_parser" target="node_embedder">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Edge 4: node_masking -> node_packager -->
+        <mxCell id="edge_masking_packager" value="Fingerprint Hash" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=11;fontStyle=1;fontColor=#2B6CB0;strokeColor=#3182CE;strokeWidth=2;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.25;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="node_masking" target="node_packager">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Edge 5: node_embedder -> node_packager -->
+        <mxCell id="edge_embedder_packager" value="768-d Vectors" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=11;fontStyle=1;fontColor=#2B6CB0;strokeColor=#3182CE;strokeWidth=2;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.75;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="node_embedder" target="node_packager">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Edge 6: node_packager -> node_anchor_db -->
+        <mxCell id="edge_packager_anchor" value="Atomic Index Write" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=11;fontStyle=1;fontColor=#2B6CB0;strokeColor=#3182CE;strokeWidth=2;" edge="1" parent="1" source="node_packager" target="node_anchor_db">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Edge 7: node_anchor_db -> node_link_badge -->
+        <mxCell id="edge_anchor_badge" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;dashPattern=6 4;strokeColor=#3182CE;strokeWidth=1.5;" edge="1" parent="1" source="node_anchor_db" target="node_link_badge">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

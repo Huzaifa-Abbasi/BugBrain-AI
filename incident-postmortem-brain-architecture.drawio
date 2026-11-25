@@ -1,0 +1,331 @@
+<mxfile host="Electron" modified="2026-09-20T23:55:00.000Z" agent="Antigravity" version="21.0.0" type="device">
+  <diagram id="incident-postmortem-brain-arch" name="Incident Postmortem Brain Architecture">
+    <mxGraphModel dx="1600" dy="1100" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1654" pageHeight="1169" adaptiveColors="auto" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- ========================================== -->
+        <!-- HEADER TITLE & SUBTITLE                   -->
+        <!-- ========================================== -->
+        <mxCell id="header_title" value="&lt;b&gt;INCIDENT POSTMORTEM BRAIN (LOCAL-FIRST DEVELOPER EDITION)&lt;/b&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontStyle=1;fontSize=20;fontColor=#1a237e;" vertex="1" parent="1">
+          <mxGeometry x="127" y="20" width="1400" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="header_subtitle" value="High-Performance Architecture: Offline Knowledge Ingestion, Zero-Server Vector Storage &amp;amp; In-Editor Edge Inference Pipeline" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=13;fontColor=#4A5568;" vertex="1" parent="1">
+          <mxGeometry x="127" y="54" width="1400" height="24" as="geometry" />
+        </mxCell>
+
+        <!-- ========================================== -->
+        <!-- CONTAINER 1: PHASE 1 INGESTION PIPELINE   -->
+        <!-- Color: Light Slate / Soft Blue (#EBF8FF)   -->
+        <!-- Stroke: #3182CE                            -->
+        <!-- ========================================== -->
+        <mxCell id="container_phase1" value="&lt;b&gt;Phase 1: Offline Knowledge Ingestion &amp;amp; Indexing Pipeline&lt;/b&gt;" style="swimlane;startSize=34;rounded=1;arcSize=6;fillColor=#EBF8FF;strokeColor=#3182CE;strokeWidth=2;fontStyle=1;fontSize=13;fontColor=#2B6CB0;collapsible=0;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="95" width="450" height="750" as="geometry" />
+        </mxCell>
+
+        <!-- Node 1.1: Source Node -->
+        <mxCell id="node_p1_source" value="&lt;b&gt;Public Postmortems &amp;amp; Incident Logs&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#4A5568&quot; style=&quot;font-size: 11px;&quot;&gt;• Corpus: GitLab, Cloudflare, GitHub, Postmortem DB&lt;br&gt;• Formats: Raw Markdown (.md), Incident JSON, Reports&lt;br&gt;• Structured metadata &amp;amp; historical RCA logs&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#3182CE;strokeWidth=1.5;fontSize=12;fontColor=#1A365D;arcSize=10;align=center;" vertex="1" parent="1">
+          <mxGeometry x="90" y="155" width="350" height="85" as="geometry" />
+        </mxCell>
+
+        <!-- Node 1.2: Step 1 Schema Extraction Pipeline -->
+        <mxCell id="node_p1_extractor" value="&lt;b&gt;Schema Extraction Pipeline&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#4A5568&quot; style=&quot;font-size: 11px;&quot;&gt;• AST &amp;amp; Markdown Section Parser (regex + heuristics)&lt;br&gt;• Extracts: Symptoms, Root Causes, Trigger Signatures&lt;br&gt;• Isolates: Remediation Git Patch Diffs &amp;amp; Fix Commits&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#3182CE;strokeWidth=1.5;fontSize=12;fontColor=#1A365D;arcSize=10;align=center;" vertex="1" parent="1">
+          <mxGeometry x="90" y="280" width="350" height="85" as="geometry" />
+        </mxCell>
+
+        <!-- Node 1.3: Split 1 Deterministic Masking -->
+        <mxCell id="node_p1_split_mask" value="&lt;b&gt;Deterministic Masking&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#4A5568&quot; style=&quot;font-size: 11px;&quot;&gt;• Regex normalizer for:&lt;br&gt;&amp;nbsp;&amp;nbsp;- UUIDs, hex pointers (0x...)&lt;br&gt;&amp;nbsp;&amp;nbsp;- Timestamps, dynamic IPs&lt;br&gt;• Canonical signature hashing&lt;br&gt;&lt;b style=&quot;color:#2B6CB0;&quot;&gt;Emits: Fingerprint Hash&lt;/b&gt;&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#3182CE;strokeWidth=1.5;fontSize=12;fontColor=#1A365D;arcSize=10;align=center;" vertex="1" parent="1">
+          <mxGeometry x="60" y="415" width="195" height="115" as="geometry" />
+        </mxCell>
+
+        <!-- Node 1.4: Split 2 Local Embedding Worker -->
+        <mxCell id="node_p1_split_embed" value="&lt;b&gt;Local Embedding Worker&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#4A5568&quot; style=&quot;font-size: 11px;&quot;&gt;• Local embedding engine&lt;br&gt;• Model: &lt;b&gt;nomic-embed-text&lt;/b&gt;&lt;br&gt;• Chunking: 512 tokens / ov 64&lt;br&gt;• L2 normalized dense vectors&lt;br&gt;&lt;b style=&quot;color:#2B6CB0;&quot;&gt;Emits: 768-d Embeddings&lt;/b&gt;&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#3182CE;strokeWidth=1.5;fontSize=12;fontColor=#1A365D;arcSize=10;align=center;" vertex="1" parent="1">
+          <mxGeometry x="275" y="415" width="195" height="115" as="geometry" />
+        </mxCell>
+
+        <!-- Node 1.5: Batch Table & Index Packager -->
+        <mxCell id="node_p1_batch_sink" value="&lt;b&gt;Batch Index &amp;amp; Columnar Packager&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#4A5568&quot; style=&quot;font-size: 11px;&quot;&gt;• Aligns 768-d vectors with postmortem metadata tables&lt;br&gt;• Generates inverted index for deterministic fingerprint lookup&lt;br&gt;• Atomic partition writer for embedded zero-server engine&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#3182CE;strokeWidth=1.5;fontSize=12;fontColor=#1A365D;arcSize=10;align=center;" vertex="1" parent="1">
+          <mxGeometry x="90" y="580" width="350" height="85" as="geometry" />
+        </mxCell>
+
+        <!-- Node 1.6: Ingestion Pipeline Specs Note -->
+        <mxCell id="node_p1_note" value="&lt;b&gt;Offline Ingestion Performance &amp;amp; Privacy:&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#2B6CB0&quot; style=&quot;font-size: 11px;&quot;&gt;✔ 100% offline batch indexing execution&lt;br&gt;✔ ~25k incident postmortems pre-compiled into local DB&lt;br&gt;✔ Zero external telemetry / Zero cloud ingestion worker&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EBF8FF;strokeColor=#63B3ED;strokeWidth=1;fontSize=11;fontColor=#2C5282;arcSize=8;align=left;spacingLeft=12;" vertex="1" parent="1">
+          <mxGeometry x="90" y="700" width="350" height="80" as="geometry" />
+        </mxCell>
+
+        <!-- ========================================== -->
+        <!-- SHARED BOUNDARY: EMBEDDED VECTOR STORE    -->
+        <!-- Color: Charcoal / Neutral Gray (#EDF2F7)   -->
+        <!-- Stroke: #4A5568 (Dashed Boundary)          -->
+        <!-- ========================================== -->
+        <mxCell id="container_storage" value="&lt;b&gt;Local Storage Boundary (In-Process)&lt;/b&gt;" style="swimlane;startSize=34;rounded=1;arcSize=6;fillColor=#F7FAFC;strokeColor=#4A5568;strokeWidth=2;dashed=1;dashPattern=6 4;fontStyle=1;fontSize=13;fontColor=#2D3748;collapsible=0;html=1;" vertex="1" parent="1">
+          <mxGeometry x="520" y="95" width="290" height="750" as="geometry" />
+        </mxCell>
+
+        <!-- Node S.1: Database Cylinder (Embedded Vector Store) -->
+        <mxCell id="node_storage_cylinder" value="&lt;b&gt;Embedded Vector Store&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;b style=&quot;font-size: 13px;&quot;&gt;LanceDB / SQLite-vec&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#2D3748&quot; style=&quot;font-size: 11px;&quot;&gt;• Single-file embedded DB&lt;br&gt;• Zero-server architecture&lt;br&gt;• Direct in-process C-ABI&lt;br&gt;• Zero background daemon&lt;br&gt;• Zero network open ports&lt;/font&gt;" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=18;fillColor=#EDF2F7;strokeColor=#4A5568;strokeWidth=2.5;fontStyle=1;fontSize=12;fontColor=#1A202C;align=center;" vertex="1" parent="1">
+          <mxGeometry x="545" y="155" width="240" height="155" as="geometry" />
+        </mxCell>
+
+        <!-- Node S.2: Storage Layout & Data Structures -->
+        <mxCell id="node_storage_details" value="&lt;b&gt;Embedded Storage Partitions&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;table border=&quot;0&quot; style=&quot;font-size: 10px; width: 100%; text-align: left; color: #2D3748;&quot;&gt;&lt;tr&gt;&lt;td&gt;&lt;b&gt;vectors.lance&lt;/b&gt;&lt;/td&gt;&lt;td&gt;768-d IVFPQ / HNSW&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;&lt;b&gt;fingerprints.db&lt;/b&gt;&lt;/td&gt;&lt;td&gt;SHA-256 Exact Index&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;&lt;b&gt;postmortems.tbl&lt;/b&gt;&lt;/td&gt;&lt;td&gt;Root Cause &amp;amp; Triggers&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;&lt;b&gt;remediations.bin&lt;/b&gt;&lt;/td&gt;&lt;td&gt;Unified Patch Diffs&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;br&gt;&lt;font color=&quot;#4A5568&quot; style=&quot;font-size: 10px;&quot;&gt;Storage Path: &lt;code&gt;~/.postmortem-brain/data/&lt;/code&gt;&lt;br&gt;Query Latency: &amp;lt; 15ms vector KNN search&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#718096;strokeWidth=1.5;fontSize=11;fontColor=#2D3748;arcSize=8;align=left;spacingLeft=10;" vertex="1" parent="1">
+          <mxGeometry x="540" y="350" width="250" height="200" as="geometry" />
+        </mxCell>
+
+        <!-- Node S.3: Local Storage Guarantees -->
+        <mxCell id="node_storage_badge" value="&lt;b&gt;Zero-Server Guarantee&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#4A5568&quot; style=&quot;font-size: 11px;&quot;&gt;🔒 100% Local File System I/O&lt;br&gt;🔒 No external vector cloud cluster&lt;br&gt;🔒 Fully air-gapped / offline support&lt;br&gt;🔒 Zero telemetry / user code privacy&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EDF2F7;strokeColor=#4A5568;strokeWidth=1.5;fontSize=11;fontColor=#2D3748;arcSize=8;align=left;spacingLeft=12;" vertex="1" parent="1">
+          <mxGeometry x="540" y="600" width="250" height="100" as="geometry" />
+        </mxCell>
+
+        <!-- ========================================== -->
+        <!-- CONTAINER 2: PHASE 2 IN-EDITOR PIPELINE   -->
+        <!-- Color: Soft Mint Green (#F0FFF4)           -->
+        <!-- Stroke: #38A169                            -->
+        <!-- Local AI Inference: Soft Amber (#FFFAF0)  -->
+        <!-- Stroke: #DD6B20                            -->
+        <!-- ========================================== -->
+        <mxCell id="container_phase2" value="&lt;b&gt;Phase 2: In-Editor Query &amp;amp; Edge Inference Pipeline (VS Code)&lt;/b&gt;" style="swimlane;startSize=34;rounded=1;arcSize=6;fillColor=#F0FFF4;strokeColor=#38A169;strokeWidth=2;fontStyle=1;fontSize=13;fontColor=#22543D;collapsible=0;html=1;" vertex="1" parent="1">
+          <mxGeometry x="840" y="95" width="770" height="750" as="geometry" />
+        </mxCell>
+
+        <!-- Node 2.1: Trigger Node -->
+        <mxCell id="node_p2_trigger" value="&lt;b&gt;Developer Error Selection&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#276749&quot; style=&quot;font-size: 11px;&quot;&gt;• Active terminal exception or editor stack trace highlight&lt;br&gt;• Captures unhandled error, panic, or fault trace context&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F0FFF4;strokeColor=#38A169;strokeWidth=1.5;fontSize=12;fontColor=#1C4532;arcSize=10;align=center;" vertex="1" parent="1">
+          <mxGeometry x="870" y="145" width="310" height="65" as="geometry" />
+        </mxCell>
+
+        <!-- Node 2.2: Command Node -->
+        <mxCell id="node_p2_command" value="&lt;b&gt;VS Code Extension Command&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#276749&quot; style=&quot;font-size: 11px;&quot;&gt;• Keybind: &lt;code&gt;Cmd+Shift+I&lt;/code&gt; / &lt;code&gt;Ctrl+Shift+I&lt;/code&gt;&lt;br&gt;• Captures active buffer selection &amp;amp; runtime context&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F0FFF4;strokeColor=#38A169;strokeWidth=1.5;fontSize=12;fontColor=#1C4532;arcSize=10;align=center;" vertex="1" parent="1">
+          <mxGeometry x="870" y="235" width="310" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- Node 2.3: Normalizer Node -->
+        <mxCell id="node_p2_normalizer" value="&lt;b&gt;Deterministic Normalizer&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#276749&quot; style=&quot;font-size: 11px;&quot;&gt;• Extracts canonical signature &amp;amp; strips dynamic tokens&lt;br&gt;• Masks memory addresses, timestamps, file system paths&lt;br&gt;• Computes exact Fingerprint Hash for zero-latency lookup&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F0FFF4;strokeColor=#38A169;strokeWidth=1.5;fontSize=12;fontColor=#1C4532;arcSize=10;align=center;" vertex="1" parent="1">
+          <mxGeometry x="870" y="320" width="310" height="75" as="geometry" />
+        </mxCell>
+
+        <!-- Node 2.4: Local Embedding Call (Ollama Embedding API) -->
+        <mxCell id="node_p2_embed_api" value="&lt;b&gt;Ollama Embedding API&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#C05621&quot; style=&quot;font-size: 11px;&quot;&gt;• Endpoint: &lt;code&gt;POST /api/embed&lt;/code&gt; (&lt;code&gt;localhost:11434&lt;/code&gt;)&lt;br&gt;• Model: &lt;b&gt;nomic-embed-text&lt;/b&gt;&lt;br&gt;• Yields 768-d normalized query vector (&amp;lt; 20ms)&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFAF0;strokeColor=#DD6B20;strokeWidth=2;fontSize=12;fontColor=#7B341E;arcSize=10;align=center;" vertex="1" parent="1">
+          <mxGeometry x="1250" y="320" width="320" height="75" as="geometry" />
+        </mxCell>
+
+        <!-- Node 2.5: Retrieval Engine (Hybrid Retrieval Ranker) -->
+        <mxCell id="node_p2_ranker" value="&lt;b&gt;Hybrid Retrieval Ranker&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#276749&quot; style=&quot;font-size: 11px;&quot;&gt;• Reciprocal Rank Fusion (RRF) Engine:&lt;br&gt;&amp;nbsp;&amp;nbsp;1. Vector Cosine KNN Match (LanceDB Table)&lt;br&gt;&amp;nbsp;&amp;nbsp;2. Deterministic Fingerprint Hash Lookup (Exact)&lt;br&gt;• Fuses &amp;amp; ranks top candidate historical postmortems&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F0FFF4;strokeColor=#38A169;strokeWidth=2;fontSize=12;fontColor=#1C4532;arcSize=10;align=center;" vertex="1" parent="1">
+          <mxGeometry x="870" y="435" width="310" height="90" as="geometry" />
+        </mxCell>
+
+        <!-- Node 2.6: Prompt Assembler (Token-Bounded Context Assembly) -->
+        <mxCell id="node_p2_context_assembly" value="&lt;b&gt;Token-Bounded Context Assembly&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#276749&quot; style=&quot;font-size: 11px;&quot;&gt;• Truncates Top-K incidents to fit strict token budget&lt;br&gt;• Injects ground-truth fix diffs &amp;amp; root-cause bullet points&lt;br&gt;• Enforces anti-hallucination source citation constraints&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F0FFF4;strokeColor=#38A169;strokeWidth=1.5;fontSize=12;fontColor=#1C4532;arcSize=10;align=center;" vertex="1" parent="1">
+          <mxGeometry x="870" y="560" width="310" height="80" as="geometry" />
+        </mxCell>
+
+        <!-- Node 2.7: Local Model Worker (Local LLM Inference Engine) -->
+        <mxCell id="node_p2_llm_worker" value="&lt;b&gt;Local LLM Inference Engine&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#C05621&quot; style=&quot;font-size: 11px;&quot;&gt;• Ollama daemon: &lt;code&gt;http://localhost:11434&lt;/code&gt;&lt;br&gt;• Model: &lt;b&gt;Qwen 2.5-Coder (1.5B / 7B)&lt;/b&gt;&lt;br&gt;• Native code reasoning with greedy temperature = 0.1&lt;br&gt;• Generates token-by-token async response stream&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFAF0;strokeColor=#DD6B20;strokeWidth=2;fontSize=12;fontColor=#7B341E;arcSize=10;align=center;" vertex="1" parent="1">
+          <mxGeometry x="1250" y="555" width="320" height="90" as="geometry" />
+        </mxCell>
+
+        <!-- Node 2.8: Output UI (VS Code Webview Sidebar Panel) -->
+        <mxCell id="node_p2_webview_ui" value="&lt;b&gt;VS Code Webview Sidebar Panel&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#276749&quot; style=&quot;font-size: 11px;&quot;&gt;• &lt;b&gt;Incident Citations:&lt;/b&gt; Direct references to historical outages with match confidence &amp;amp; symptom similarity&lt;br&gt;• &lt;b&gt;Root-Cause Bullet Points:&lt;/b&gt; Concise failure analysis explaining underlying software fault / trigger&lt;br&gt;• &lt;b&gt;Monaco Inline Diff Viewer:&lt;/b&gt; Side-by-side patch inspection with 1-click &lt;code&gt;Apply Patch&lt;/code&gt; into active editor&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F0FFF4;strokeColor=#38A169;strokeWidth=2;fontSize=12;fontColor=#1C4532;arcSize=10;align=center;" vertex="1" parent="1">
+          <mxGeometry x="870" y="680" width="700" height="90" as="geometry" />
+        </mxCell>
+
+        <!-- ========================================== -->
+        <!-- CONNECTORS & DATA FLOW EDGES               -->
+        <!-- Style: Orthogonal with clear arrows        -->
+        <!-- ========================================== -->
+
+        <!-- Edge 1: Source to Schema Extractor -->
+        <mxCell id="edge_p1_1" value="Raw Incident Corpus" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=11;strokeColor=#3182CE;strokeWidth=1.5;endArrow=classic;fontColor=#2B6CB0;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="node_p1_source" target="node_p1_extractor">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Edge 2: Extractor to Deterministic Masking (Split 1) -->
+        <mxCell id="edge_p1_2" value="Error Signatures" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=11;strokeColor=#3182CE;strokeWidth=1.5;endArrow=classic;fontColor=#2B6CB0;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="node_p1_extractor" target="node_p1_split_mask">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="190" y="390" />
+              <mxPoint x="157" y="390" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Edge 3: Extractor to Local Embedding Worker (Split 2) -->
+        <mxCell id="edge_p1_3" value="Symptom Text" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=11;strokeColor=#3182CE;strokeWidth=1.5;endArrow=classic;fontColor=#2B6CB0;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="node_p1_extractor" target="node_p1_split_embed">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="340" y="390" />
+              <mxPoint x="372" y="390" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Edge 4: Split 1 to Batch Sink (Fingerprint Hash) -->
+        <mxCell id="edge_p1_4" value="Fingerprint Hash" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=11;strokeColor=#3182CE;strokeWidth=1.5;endArrow=classic;fontColor=#2B6CB0;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="node_p1_split_mask" target="node_p1_batch_sink">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="157" y="555" />
+              <mxPoint x="200" y="555" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Edge 5: Split 2 to Batch Sink (768-d Vectors) -->
+        <mxCell id="edge_p1_5" value="768-d Vector Embeddings" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=11;strokeColor=#3182CE;strokeWidth=1.5;endArrow=classic;fontColor=#2B6CB0;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="node_p1_split_embed" target="node_p1_batch_sink">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="372" y="555" />
+              <mxPoint x="330" y="555" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Edge 6: Batch Sink to Storage Cylinder -->
+        <mxCell id="edge_p1_to_storage" value="Atomic Index Write" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=11;strokeColor=#3182CE;strokeWidth=2;endArrow=classic;fontColor=#2B6CB0;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="node_p1_batch_sink" target="node_storage_cylinder">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="470" y="622" />
+              <mxPoint x="470" y="232" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Edge 7: Batch Sink to Notes -->
+        <mxCell id="edge_p1_notes" value="Indexing Complete" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=10;strokeColor=#63B3ED;strokeWidth=1;endArrow=classic;fontColor=#2B6CB0;dashed=1;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="node_p1_batch_sink" target="node_p1_note">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Edge 8: Developer Error to VS Code Command -->
+        <mxCell id="edge_p2_1" value="Active Selection" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=11;strokeColor=#38A169;strokeWidth=1.5;endArrow=classic;fontColor=#22543D;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="node_p2_trigger" target="node_p2_command">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Edge 9: VS Code Command to Normalizer -->
+        <mxCell id="edge_p2_2" value="Raw Stack Trace" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=11;strokeColor=#38A169;strokeWidth=1.5;endArrow=classic;fontColor=#22543D;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="node_p2_command" target="node_p2_normalizer">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Edge 10: Normalizer to Ollama Embedding API -->
+        <mxCell id="edge_p2_3" value="Normalized Trace Text" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=11;strokeColor=#DD6B20;strokeWidth=1.5;endArrow=classic;fontColor=#C05621;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="node_p2_normalizer" target="node_p2_embed_api">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Edge 11: Normalizer to Hybrid Ranker (Fingerprint Hash) -->
+        <mxCell id="edge_p2_4" value="Fingerprint Hash" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=11;strokeColor=#38A169;strokeWidth=1.5;endArrow=classic;fontColor=#22543D;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="node_p2_normalizer" target="node_p2_ranker">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Edge 12: Ollama Embedding API to Hybrid Ranker -->
+        <mxCell id="edge_p2_5" value="768-d Query Vector" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=11;strokeColor=#DD6B20;strokeWidth=1.5;endArrow=classic;fontColor=#C05621;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="node_p2_embed_api" target="node_p2_ranker">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1410" y="480" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Edge 13: Hybrid Ranker Query to Embedded Vector Store -->
+        <mxCell id="edge_p2_query_storage" value="Vector KNN + Fingerprint Query" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=11;strokeColor=#4A5568;strokeWidth=2;endArrow=classic;fontColor=#2D3748;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="node_p2_ranker" target="node_storage_cylinder">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="830" y="460" />
+              <mxPoint x="830" y="250" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Edge 14: Embedded Storage to Hybrid Ranker -->
+        <mxCell id="edge_storage_to_p2" value="Matched Incidents &amp;amp; Diffs" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=11;strokeColor=#4A5568;strokeWidth=2;endArrow=classic;fontColor=#2D3748;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="node_storage_details" target="node_p2_ranker">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="815" y="500" />
+              <mxPoint x="815" y="500" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Edge 15: Hybrid Ranker to Context Assembly -->
+        <mxCell id="edge_p2_6" value="Top-K Candidate Incidents" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=11;strokeColor=#38A169;strokeWidth=1.5;endArrow=classic;fontColor=#22543D;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="node_p2_ranker" target="node_p2_context_assembly">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Edge 16: Context Assembly to Local LLM Inference Engine -->
+        <mxCell id="edge_p2_7" value="Top-K Context &amp;amp; Fix Diffs" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=11;strokeColor=#DD6B20;strokeWidth=1.5;endArrow=classic;fontColor=#C05621;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="node_p2_context_assembly" target="node_p2_llm_worker">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Edge 17: Local LLM Inference Engine to Webview Panel -->
+        <mxCell id="edge_p2_8" value="SSE Token Stream" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=11;strokeColor=#DD6B20;strokeWidth=2;endArrow=classic;fontColor=#C05621;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="node_p2_llm_worker" target="node_p2_webview_ui">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1410" y="665" />
+              <mxPoint x="1410" y="665" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Edge 18: Context Assembly to Webview Panel -->
+        <mxCell id="edge_p2_9" value="Ground-Truth Citations &amp;amp; Diff Data" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=11;strokeColor=#38A169;strokeWidth=1.5;endArrow=classic;fontColor=#22543D;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="node_p2_context_assembly" target="node_p2_webview_ui">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1025" y="665" />
+              <mxPoint x="1025" y="665" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- ========================================== -->
+        <!-- BOTTOM SECTION: LEGEND, SCOPE & AUDIT     -->
+        <!-- Position: y = 865 to 1140                  -->
+        <!-- ========================================== -->
+
+        <!-- Legend Box -->
+        <mxCell id="legend_bg" value="&lt;b&gt;DIAGRAM COLOR &amp;amp; LAYER LEGEND&lt;/b&gt;" style="swimlane;startSize=26;fillColor=#FFFFFF;strokeColor=#CBD5E0;strokeWidth=1.5;html=1;fontSize=11;fontStyle=1;align=center;fontColor=#2D3748;collapsible=0;rounded=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="865" width="360" height="185" as="geometry" />
+        </mxCell>
+        <mxCell id="legend_p1" value="Phase 1: Ingestion &amp;amp; Parsing" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EBF8FF;strokeColor=#3182CE;strokeWidth=1.5;fontSize=11;fontColor=#2B6CB0;fontStyle=1;" vertex="1" parent="legend_bg">
+          <mxGeometry x="15" y="38" width="160" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="legend_storage" value="Embedded Vector Store" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EDF2F7;strokeColor=#4A5568;strokeWidth=1.5;dashed=1;fontSize=11;fontColor=#2D3748;fontStyle=1;" vertex="1" parent="legend_bg">
+          <mxGeometry x="185" y="38" width="160" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="legend_vscode" value="VS Code Extension Client" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F0FFF4;strokeColor=#38A169;strokeWidth=1.5;fontSize=11;fontColor=#22543D;fontStyle=1;" vertex="1" parent="legend_bg">
+          <mxGeometry x="15" y="76" width="160" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="legend_ollama" value="Local AI Inference (Ollama)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFAF0;strokeColor=#DD6B20;strokeWidth=1.5;fontSize=11;fontColor=#7B341E;fontStyle=1;" vertex="1" parent="legend_bg">
+          <mxGeometry x="185" y="76" width="160" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="legend_edge_flow" value="Data / Context Control Flow" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#555555;strokeWidth=1.5;fontSize=10;fontColor=#333333;" vertex="1" parent="legend_bg">
+          <mxGeometry x="15" y="114" width="160" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="legend_edge_token" value="SSE Realtime Token Stream" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#DD6B20;strokeWidth=2;fontSize=10;fontColor=#C05621;" vertex="1" parent="legend_bg">
+          <mxGeometry x="185" y="114" width="160" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="legend_footer" value="A3 Landscape Grid Layout (1654 x 1169) • Pure Native Uncompressed mxGraph XML" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=9;fontColor=#718096;" vertex="1" parent="legend_bg">
+          <mxGeometry x="10" y="148" width="340" height="25" as="geometry" />
+        </mxCell>
+
+        <!-- Scope & Metadata Box -->
+        <mxCell id="scope_box" value="&lt;b&gt;Scope:&lt;/b&gt; Incident Postmortem Brain (Local-First Developer Edition)&lt;br&gt;&lt;b&gt;Architecture:&lt;/b&gt; Dual-Phase Pipeline (Offline Indexing + Edge VS Code RAG)&lt;br&gt;&lt;b&gt;Storage / AI:&lt;/b&gt; LanceDB / SQLite-vec + Ollama (nomic-embed + Qwen 2.5-Coder)&lt;br&gt;&lt;b&gt;Telemetry:&lt;/b&gt; Zero Outbound Traffic / 100% Offline &amp;amp; Air-Gapped Capable" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#CBD5E0;strokeWidth=1.5;align=left;spacingLeft=12;fontSize=11;html=1;fontColor=#4A5568;" vertex="1" parent="1">
+          <mxGeometry x="40" y="1060" width="360" height="85" as="geometry" />
+        </mxCell>
+
+        <!-- Core Architectural Principles Box -->
+        <mxCell id="principles_bg" value="&lt;b&gt;CORE ARCHITECTURAL PRINCIPLES&lt;/b&gt;" style="swimlane;startSize=26;fillColor=#FFFFFF;strokeColor=#718096;strokeWidth=1.5;html=1;fontSize=11;fontStyle=1;align=center;fontColor=#2D3748;collapsible=0;rounded=1;" vertex="1" parent="1">
+          <mxGeometry x="430" y="865" width="380" height="280" as="geometry" />
+        </mxCell>
+        <mxCell id="principles_content" value="&lt;b style=&quot;color:#1A365D;&quot;&gt;1. Zero External API Keys &amp;amp; Subscriptions&lt;/b&gt;&lt;br&gt;All vector generation and LLM code reasoning run on local open weights via Ollama on localhost.&lt;br&gt;&lt;br&gt;&lt;b style=&quot;color:#1A365D;&quot;&gt;2. Deterministic Hash Bypassing&lt;/b&gt;&lt;br&gt;Exact error fingerprints skip semantic embedding inference, enabling sub-millisecond retrieval on recurring crash signatures.&lt;br&gt;&lt;br&gt;&lt;b style=&quot;color:#1A365D;&quot;&gt;3. Token-Bounded Context Assembly&lt;/b&gt;&lt;br&gt;Rigid token budget enforcement guarantees no LLM context truncation or prompt overflow, isolating ground-truth remediation diffs.&lt;br&gt;&lt;br&gt;&lt;b style=&quot;color:#1A365D;&quot;&gt;4. Native In-Editor Actionability&lt;/b&gt;&lt;br&gt;VS Code Monaco diff viewer enables side-by-side inspection with direct 1-click patch application into active source files." style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=wrap;rounded=0;fontSize=11;fontColor=#4A5568;" vertex="1" parent="principles_bg">
+          <mxGeometry x="15" y="38" width="350" height="230" as="geometry" />
+        </mxCell>
+
+        <!-- End-to-End Latency & Telemetry Profile Box -->
+        <mxCell id="latency_bg" value="&lt;b&gt;END-TO-END EXECUTION BUDGET &amp;amp; TELEMETRY PROFILE&lt;/b&gt;" style="swimlane;startSize=26;fillColor=#FFFFFF;strokeColor=#38A169;strokeWidth=1.5;html=1;fontSize=11;fontStyle=1;align=center;fontColor=#22543D;collapsible=0;rounded=1;" vertex="1" parent="1">
+          <mxGeometry x="840" y="865" width="770" height="280" as="geometry" />
+        </mxCell>
+        <mxCell id="latency_timeline" value="&lt;b style=&quot;color:#22543D;&quot;&gt;Query-to-Suggestion Latency Budget (Target: &amp;lt; 1000ms):&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;table border=&quot;0&quot; style=&quot;width: 100%; font-size: 11px; color: #2D3748;&quot;&gt;&lt;tr style=&quot;font-weight: bold; color: #1C4532;&quot;&gt;&lt;td width=&quot;28%&quot;&gt;Pipeline Stage&lt;/td&gt;&lt;td width=&quot;20%&quot;&gt;Target Latency&lt;/td&gt;&lt;td width=&quot;52%&quot;&gt;Operation &amp;amp; Resource Profile&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;1. Stack Trace Masking&lt;/td&gt;&lt;td&gt;&amp;lt; 2 ms&lt;/td&gt;&lt;td&gt;Deterministic regex normalizer &amp;amp; SHA-256 fingerprinting&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;2. Query Embedding&lt;/td&gt;&lt;td&gt;15 - 25 ms&lt;/td&gt;&lt;td&gt;Ollama POST /api/embed (nomic-embed-text via CPU/GPU)&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;3. Hybrid DB Retrieval&lt;/td&gt;&lt;td&gt;8 - 14 ms&lt;/td&gt;&lt;td&gt;LanceDB IVFPQ cosine KNN + SQLite fingerprint hash hit&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;4. Context Assembly&lt;/td&gt;&lt;td&gt;&amp;lt; 3 ms&lt;/td&gt;&lt;td&gt;Top-K truncation, ground-truth patch diff injection&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;5. Time-to-First-Token&lt;/td&gt;&lt;td&gt;80 - 140 ms&lt;/td&gt;&lt;td&gt;Qwen 2.5-Coder (1.5B/7B) local LLM inference start&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td&gt;6. Full Patch Streaming&lt;/td&gt;&lt;td&gt;400 - 800 ms&lt;/td&gt;&lt;td&gt;Monaco inline diff rendering + citations sidebar panel&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;br&gt;&lt;font color=&quot;#276749&quot; style=&quot;font-size: 11px;&quot;&gt;🔒 &lt;b&gt;Zero-Telemetry Guarantee:&lt;/b&gt; All telemetry, error signatures, and source diffs remain strictly on the developer machine. No third-party network connections are opened at any point during query or inference.&lt;/font&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;whiteSpace=wrap;rounded=0;fontSize=11;fontColor=#4A5568;" vertex="1" parent="latency_bg">
+          <mxGeometry x="15" y="38" width="740" height="230" as="geometry" />
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
