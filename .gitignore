@@ -1,0 +1,37 @@
+# Build output
+dist/
+out/
+*.vsix
+
+# Dependencies
+node_modules/
+
+# Generated data stores (large binary files)
+storage/vectors.lance/
+storage/fingerprints.db
+storage/metadata.json
+
+# Python
+pipeline/__pycache__/
+pipeline/.venv/
+pipeline/*.pyc
+*.egg-info/
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor
+.idea/
+*.swp
+*.swo
+*~
+
+# Environment
+.env
+.env.local
+
+# Debug logs
+*.log
+npm-debug.log*

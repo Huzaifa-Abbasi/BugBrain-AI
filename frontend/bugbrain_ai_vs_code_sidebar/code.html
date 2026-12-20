@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BugBrain AI — VS Code Sidebar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet"
+  />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            vscode: {
+              bg: '#18181b',
+              panel: '#1e1e1e',
+              card: '#252526',
+              cardHover: '#2a2a2d',
+              border: '#333338',
+              borderSubtle: '#2b2b30',
+              text: '#e4e4e7',
+              muted: '#a1a1aa',
+              dim: '#a1a1aa',
+              accent: '#5e6ad2',
+              accentHover: '#6c78e0',
+              accentBorder: '#7c86ea',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    [hidden] {
+      display: none !important;
+    }
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #18181b;
+      color: #e4e4e7;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    /* Subtle custom scrollbar for code boxes */
+    .code-scroll::-webkit-scrollbar {
+      height: 5px;
+      width: 5px;
+    }
+    .code-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .code-scroll::-webkit-scrollbar-thumb {
+      background: #333338;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="bg-vscode-bg text-vscode-text antialiased selection:bg-vscode-accent/30 selection:text-white">
+  <!-- VS Code Activity Bar Side Panel (~380px) -->
+  <aside
+    aria-label="BugBrain AI Sidebar"
+    class="w-[380px] max-w-full bg-vscode-panel border-x border-vscode-border flex flex-col text-[12px] leading-[1.45]"
+  >
+    <!-- Top Header Bar -->
+    <header
+      class="h-[42px] px-3 bg-vscode-bg border-b border-vscode-border flex items-center justify-between gap-2 shrink-0"
+    >
+      <div class="flex items-center gap-2 min-w-0">
+        <!-- Small brain/circuit mark -->
+        <div
+          class="w-[22px] h-[22px] rounded-[5px] bg-vscode-card border border-vscode-border flex items-center justify-center shrink-0 text-[#818cf8]"
+          aria-hidden="true"
+        >
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z" />
+            <path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z" />
+            <path d="M12 5v13" />
+            <circle cx="9" cy="10" r="0.8" fill="currentColor" />
+            <circle cx="15" cy="10" r="0.8" fill="currentColor" />
+            <circle cx="9" cy="14" r="0.8" fill="currentColor" />
+            <circle cx="15" cy="14" r="0.8" fill="currentColor" />
+          </svg>
+        </div>
+        <span class="font-semibold text-[12.5px] tracking-[-0.01em] text-zinc-100 whitespace-nowrap">
+          BugBrain AI
+        </span>
+        <!-- Subtle green pill badge -->
+        <span
+          class="inline-flex items-center gap-1 px-1.5 py-[2px] rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-400 text-[10px] font-medium tracking-[-0.01em] whitespace-nowrap"
+          title="100% offline inference · zero network egress"
+        >
+          <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+            <rect x="9.5" y="10" width="5" height="4" rx="0.8" />
+            <path d="M10.5 10V8.5a1.5 1.5 0 0 1 3 0V10" />
+          </svg>
+          Local · Zero-Egress
+        </span>
+      </div>
+
+      <!-- Right: Ollama status dot + settings gear + overflow menu -->
+      <div class="flex items-center gap-1 shrink-0">
+        <div
+          class="flex items-center justify-center w-6 h-6 rounded-[4px] hover:bg-vscode-card transition-colors"
+          title="Ollama connected (llama3.1:8b-instruct · local)"
+        >
+          <span class="w-[7px] h-[7px] rounded-full bg-emerald-400 ring-2 ring-emerald-400/20"></span>
+        </div>
+        <button
+          type="button"
+          class="w-6 h-6 rounded-[4px] flex items-center justify-center text-vscode-muted hover:text-zinc-100 hover:bg-vscode-card transition-colors"
+          aria-label="Extension Settings"
+          title="Extension Settings"
+        >
+          <svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />
+            <circle cx="12" cy="12" r="3" />
+          </svg>
+        </button>
+        <button
+          type="button"
+          class="w-6 h-6 rounded-[4px] flex items-center justify-center text-vscode-muted hover:text-zinc-100 hover:bg-vscode-card transition-colors"
+          aria-label="More Actions"
+          title="More Actions"
+        >
+          <svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="1" />
+            <circle cx="19" cy="12" r="1" />
+            <circle cx="5" cy="12" r="1" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Scrollable Sidebar Content -->
+    <main class="p-2.5 flex flex-col gap-2.5">
+      <!-- Section 1 — Input Error (collapsible card) -->
+      <section
+        aria-labelledby="input-error-heading"
+        class="bg-vscode-card border border-vscode-border rounded-[6px] overflow-hidden"
+      >
+        <button
+          type="button"
+          id="input-error-toggle"
+          aria-expanded="true"
+          aria-controls="input-error-body"
+          class="w-full px-2.5 py-2 flex items-center justify-between gap-2 text-left hover:bg-vscode-cardHover transition-colors"
+        >
+          <div class="flex items-center gap-1.5">
+            <svg
+              id="input-error-chevron"
+              width="12"
+              height="12"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              class="text-vscode-muted transition-transform duration-150"
+            >
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+            <h2
+              id="input-error-heading"
+              class="text-[11px] font-semibold uppercase tracking-[0.04em] text-zinc-300"
+            >
+              Input Error
+            </h2>
+          </div>
+          <span class="text-[10.5px] font-mono text-rose-400/90 bg-rose-500/10 border border-rose-500/20 px-1.5 py-[1px] rounded-[4px]">
+            Stderr
+          </span>
+        </button>
+
+        <div id="input-error-body" class="px-2.5 pb-2.5 flex flex-col gap-2">
+          <!-- Compact monospace code/error box -->
+          <div
+            class="bg-vscode-bg border border-vscode-border rounded-[5px] px-2.5 py-2 font-mono text-[11px] leading-[1.45] text-rose-300 overflow-x-auto code-scroll"
+          >
+            <code class="whitespace-pre-wrap break-words"><span class="text-rose-400 font-medium">ConnectionPoolExhausted</span>: max_size=10 exceeded at <span class="text-zinc-200 underline decoration-zinc-600 underline-offset-2">db/pool.py:142</span></code>
+          </div>
+
+          <!-- Subtle metadata chips -->
+          <div class="flex flex-wrap items-center justify-between gap-1.5">
+            <span
+              class="inline-flex items-center gap-1 px-1.5 py-[2px] rounded-[4px] bg-vscode-bg border border-vscode-border text-[10.5px] font-mono text-vscode-muted"
+            >
+              Python · SHA-256 #a3f8c2
+            </span>
+            <button
+              type="button"
+              class="inline-flex items-center gap-1 px-1.5 py-[2px] rounded-[4px] bg-vscode-bg hover:bg-vscode-cardHover border border-vscode-border text-[10.5px] text-vscode-muted hover:text-zinc-200 transition-colors"
+            >
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 3a2 2 0 0 0-2 2" />
+                <path d="M19 3a2 2 0 0 1 2 2" />
+                <path d="M21 19a2 2 0 0 1-2 2" />
+                <path d="M5 21a2 2 0 0 1-2-2" />
+                <path d="M9 3h1" />
+                <path d="M9 21h1" />
+                <path d="M14 3h1" />
+                <path d="M14 21h1" />
+                <path d="M3 9v1" />
+                <path d="M21 9v1" />
+                <path d="M3 14v1" />
+                <path d="M21 14v1" />
+              </svg>
+              Capture Selection (Ctrl+Shift+I)
+            </button>
+          </div>
+
+          <!-- Primary full-width action button -->
+          <button
+            type="button"
+            id="analyze-btn"
+            class="w-full h-[30px] px-3 rounded-[5px] bg-vscode-accent hover:bg-vscode-accentHover border border-vscode-accentBorder/60 text-white font-medium text-[12px] flex items-center justify-center gap-1.5 transition-colors shadow-[inset_0_1px_0_rgba(255,255,255,0.14)]"
+          >
+            <svg width="12.5" height="12.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z" />
+            </svg>
+            <span id="analyze-btn-label">Analyze Error</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Section 2 — Root Cause Analysis (streamed output card) -->
+      <section
+        aria-labelledby="rca-heading"
+        class="bg-vscode-card border border-vscode-border rounded-[6px] p-2.5 flex flex-col gap-2"
+      >
+        <!-- Header row -->
+        <div class="flex items-center justify-between gap-2">
+          <h2
+            id="rca-heading"
+            class="text-[11px] font-semibold uppercase tracking-[0.04em] text-zinc-300"
+          >
+            Root Cause Analysis
+          </h2>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <span
+              class="inline-flex items-center gap-1 px-1.5 py-[1px] rounded-full bg-emerald-500/12 border border-emerald-500/25 text-emerald-400 text-[10.5px] font-medium tabular-nums"
+            >
+              94% High
+            </span>
+            <span
+              class="inline-flex items-center px-1.5 py-[1px] rounded-[4px] bg-vscode-bg border border-vscode-border text-vscode-muted text-[10.5px] font-mono tabular-nums"
+              title="Reciprocal Rank Fusion local vector retrieval latency"
+            >
+              68ms
+            </span>
+          </div>
+        </div>
+
+        <!-- Concise grounded summary -->
+        <p class="text-[12px] leading-[1.5] text-zinc-200">
+          Matches incident
+          <a
+            href="#gl-2847"
+            class="font-mono text-[11.5px] text-[#818cf8] hover:text-[#a5b4fc] underline decoration-[#818cf8]/40 underline-offset-2"
+          >#GL-2847</a>:
+          default <code class="font-mono text-[11px] text-zinc-100 bg-vscode-bg px-1 py-[0.5px] rounded-[3px] border border-vscode-border">max_size=10</code> saturates under async worker bursts in <span class="font-mono text-[11px] text-zinc-300">db/pool.py:142</span>, stalling acquire calls past timeout.
+        </p>
+
+        <!-- Subtle inline disclosure -->
+        <div class="pt-0.5">
+          <button
+            type="button"
+            id="prompt-disclosure-btn"
+            aria-expanded="false"
+            aria-controls="prompt-disclosure-panel"
+            class="inline-flex items-center gap-1 text-[11px] text-vscode-muted hover:text-zinc-200 transition-colors"
+          >
+            <svg
+              id="prompt-disclosure-chevron"
+              width="11"
+              height="11"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              class="transition-transform duration-150"
+            >
+              <path d="m9 18 6-6-6-6" />
+            </svg>
+            <span>View sanitized prompt &amp; fingerprint</span>
+          </button>
+
+          <div
+            id="prompt-disclosure-panel"
+            hidden
+            class="mt-1.5 bg-vscode-bg border border-vscode-border rounded-[5px] p-2 font-mono text-[10.5px] leading-[1.45] text-vscode-muted"
+          >
+            <div>fingerprint: sha256:a3f8c29e104d7b21</div>
+            <div>pii_scrubbed: 0 secrets · 0 hostnames</div>
+            <div class="text-zinc-300 mt-1">prompt: RCA(err="ConnectionPoolExhausted", file="db/pool.py:142", top_k=3)</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 3 — Suggested Fix (compact Monaco-style diff card) -->
+      <section
+        aria-labelledby="fix-heading"
+        class="bg-vscode-card border border-vscode-border rounded-[6px] p-2.5 flex flex-col gap-2"
+      >
+        <!-- Toolbar -->
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5">
+            <h2
+              id="fix-heading"
+              class="text-[11px] font-semibold uppercase tracking-[0.04em] text-zinc-300"
+            >
+              Suggested Fix
+            </h2>
+            <span class="font-mono text-[10.5px] text-vscode-dim">db/pool.py</span>
+          </div>
+
+          <!-- Toggle for Inline / Side-by-Side diff -->
+          <div
+            role="tablist"
+            aria-label="Diff view mode"
+            class="inline-flex items-center p-[2px] rounded-[5px] bg-vscode-bg border border-vscode-border text-[10.5px]"
+          >
+            <button
+              type="button"
+              id="diff-mode-inline"
+              role="tab"
+              aria-selected="true"
+              class="px-1.5 py-[2px] rounded-[3px] bg-vscode-card text-zinc-100 font-medium transition-colors"
+            >
+              Inline
+            </button>
+            <button
+              type="button"
+              id="diff-mode-split"
+              role="tab"
+              aria-selected="false"
+              class="px-1.5 py-[2px] rounded-[3px] text-vscode-muted hover:text-zinc-200 transition-colors"
+            >
+              Side-by-Side
+            </button>
+          </div>
+        </div>
+
+        <!-- Inline Monaco-style diff -->
+        <div
+          id="diff-view-inline"
+          class="bg-vscode-bg border border-vscode-border rounded-[5px] overflow-hidden font-mono text-[11px] leading-[1.55]"
+        >
+          <div class="flex items-center bg-rose-500/12 text-rose-300">
+            <span class="w-7 shrink-0 text-right pr-1.5 text-[10px] text-rose-300/90 select-none border-r border-rose-500/20 tabular-nums">142</span>
+            <span class="w-4 shrink-0 text-center text-rose-400 select-none">-</span>
+            <span class="px-1.5 whitespace-pre">pool = 10</span>
+          </div>
+          <div class="flex items-center bg-emerald-500/12 text-emerald-300">
+            <span class="w-7 shrink-0 text-right pr-1.5 text-[10px] text-emerald-300/90 select-none border-r border-emerald-500/20 tabular-nums">142</span>
+            <span class="w-4 shrink-0 text-center text-emerald-400 select-none">+</span>
+            <span class="px-1.5 whitespace-pre">pool = 50</span>
+          </div>
+          <div class="flex items-center bg-emerald-500/12 text-emerald-300">
+            <span class="w-7 shrink-0 text-right pr-1.5 text-[10px] text-emerald-300/90 select-none border-r border-emerald-500/20 tabular-nums">143</span>
+            <span class="w-4 shrink-0 text-center text-emerald-400 select-none">+</span>
+            <span class="px-1.5 whitespace-pre">timeout = 30</span>
+          </div>
+          <div class="flex items-center bg-emerald-500/12 text-emerald-300">
+            <span class="w-7 shrink-0 text-right pr-1.5 text-[10px] text-emerald-300/90 select-none border-r border-emerald-500/20 tabular-nums">144</span>
+            <span class="w-4 shrink-0 text-center text-emerald-400 select-none">+</span>
+            <span class="px-1.5 whitespace-pre">retry = 3</span>
+          </div>
+        </div>
+
+        <!-- Side-by-Side Monaco-style diff (toggled) -->
+        <div
+          id="diff-view-split"
+          hidden
+          class="bg-vscode-bg border border-vscode-border rounded-[5px] overflow-hidden font-mono text-[10.5px] leading-[1.55] grid grid-cols-2 divide-x divide-vscode-border"
+        >
+          <div class="flex flex-col">
+            <div class="flex items-center bg-rose-500/12 text-rose-300">
+              <span class="w-6 shrink-0 text-right pr-1 text-[9.5px] text-rose-300/90 select-none tabular-nums">142</span>
+              <span class="px-1 text-rose-400">-</span>
+              <span class="truncate">pool = 10</span>
+            </div>
+            <div class="flex-1 bg-zinc-900/40 min-h-[32px]"></div>
+          </div>
+          <div class="flex flex-col">
+            <div class="flex items-center bg-emerald-500/12 text-emerald-300">
+              <span class="w-6 shrink-0 text-right pr-1 text-[9.5px] text-emerald-300/90 select-none tabular-nums">142</span>
+              <span class="px-1 text-emerald-400">+</span>
+              <span class="truncate">pool = 50</span>
+            </div>
+            <div class="flex items-center bg-emerald-500/12 text-emerald-300">
+              <span class="w-6 shrink-0 text-right pr-1 text-[9.5px] text-emerald-300/90 select-none tabular-nums">143</span>
+              <span class="px-1 text-emerald-400">+</span>
+              <span class="truncate">timeout = 30</span>
+            </div>
+            <div class="flex items-center bg-emerald-500/12 text-emerald-300">
+              <span class="w-6 shrink-0 text-right pr-1 text-[9.5px] text-emerald-300/90 select-none tabular-nums">144</span>
+              <span class="px-1 text-emerald-400">+</span>
+              <span class="truncate">retry = 3</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Action row -->
+        <div class="flex items-center gap-1.5">
+          <button
+            type="button"
+            id="apply-patch-btn"
+            class="flex-1 h-[28px] px-2.5 rounded-[5px] bg-vscode-accent hover:bg-vscode-accentHover border border-vscode-accentBorder/60 text-white font-medium text-[11.5px] flex items-center justify-center gap-1.5 transition-colors"
+          >
+            <svg width="11.5" height="11.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M20 6 9 17l-5-5" />
+            </svg>
+            <span id="apply-patch-label">Apply Patch</span>
+          </button>
+          <button
+            type="button"
+            class="flex-1 h-[28px] px-2.5 rounded-[5px] bg-vscode-bg hover:bg-vscode-cardHover border border-vscode-border text-zinc-200 font-medium text-[11.5px] flex items-center justify-center gap-1.5 transition-colors"
+          >
+            <svg width="11.5" height="11.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z" />
+              <polyline points="14 2 14 8 20 8" />
+            </svg>
+            Export Report
+          </button>
+          <button
+            type="button"
+            id="copy-diff-btn"
+            aria-label="Copy diff"
+            title="Copy diff"
+            class="w-[28px] h-[28px] shrink-0 rounded-[5px] bg-vscode-bg hover:bg-vscode-cardHover border border-vscode-border text-vscode-muted hover:text-zinc-100 flex items-center justify-center transition-colors"
+          >
+            <svg id="copy-diff-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+              <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+            </svg>
+          </button>
+        </div>
+      </section>
+
+      <!-- Section 4 — Related Incidents (3 compact rows) -->
+      <section
+        aria-labelledby="incidents-heading"
+        class="bg-vscode-card border border-vscode-border rounded-[6px] p-2.5 flex flex-col gap-1.5"
+      >
+        <div class="flex items-center justify-between">
+          <h2
+            id="incidents-heading"
+            class="text-[11px] font-semibold uppercase tracking-[0.04em] text-zinc-300"
+          >
+            Related Incidents
+          </h2>
+          <span class="text-[10.5px] text-vscode-dim">Local Index</span>
+        </div>
+
+        <ul class="flex flex-col divide-y divide-vscode-borderSubtle -mx-1">
+          <!-- Row 1 -->
+          <li>
+            <a
+              href="#gl-2847"
+              class="px-1.5 py-1.5 rounded-[4px] hover:bg-vscode-cardHover flex items-center justify-between gap-2 transition-colors group"
+            >
+              <div class="flex items-center gap-1.5 min-w-0 text-[11.5px]">
+                <span class="font-mono text-[11px] text-[#818cf8] group-hover:underline shrink-0">GL-2847</span>
+                <span class="text-vscode-dim">·</span>
+                <span class="text-zinc-200 truncate">Pool exhaust</span>
+                <span class="text-vscode-dim">·</span>
+                <span class="text-vscode-muted text-[11px] shrink-0">GitLab</span>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <div class="w-11 h-[4px] rounded-full bg-vscode-bg border border-vscode-borderSubtle overflow-hidden">
+                  <div class="h-full bg-emerald-400 rounded-full" style="width: 94%"></div>
+                </div>
+                <span class="font-mono text-[10.5px] text-emerald-400 tabular-nums w-[26px] text-right">94%</span>
+              </div>
+            </a>
+          </li>
+
+          <!-- Row 2 -->
+          <li>
+            <a
+              href="#cf-1203"
+              class="px-1.5 py-1.5 rounded-[4px] hover:bg-vscode-cardHover flex items-center justify-between gap-2 transition-colors group"
+            >
+              <div class="flex items-center gap-1.5 min-w-0 text-[11.5px]">
+                <span class="font-mono text-[11px] text-zinc-300 group-hover:text-white shrink-0">CF-1203</span>
+                <span class="text-vscode-dim">·</span>
+                <span class="text-zinc-200 truncate">Conn timeout</span>
+                <span class="text-vscode-dim">·</span>
+                <span class="text-vscode-muted text-[11px] shrink-0">Cloudflare</span>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <div class="w-11 h-[4px] rounded-full bg-vscode-bg border border-vscode-borderSubtle overflow-hidden">
+                  <div class="h-full bg-indigo-400 rounded-full" style="width: 78%"></div>
+                </div>
+                <span class="font-mono text-[10.5px] text-zinc-300 tabular-nums w-[26px] text-right">78%</span>
+              </div>
+            </a>
+          </li>
+
+          <!-- Row 3 -->
+          <li>
+            <a
+              href="#pm-0421"
+              class="px-1.5 py-1.5 rounded-[4px] hover:bg-vscode-cardHover flex items-center justify-between gap-2 transition-colors group"
+            >
+              <div class="flex items-center gap-1.5 min-w-0 text-[11.5px]">
+                <span class="font-mono text-[11px] text-zinc-300 group-hover:text-white shrink-0">PM-0421</span>
+                <span class="text-vscode-dim">·</span>
+                <span class="text-zinc-200 truncate">DB deadlock</span>
+                <span class="text-vscode-dim">·</span>
+                <span class="text-vscode-muted text-[11px] shrink-0">PostmortemDB</span>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <div class="w-11 h-[4px] rounded-full bg-vscode-bg border border-vscode-borderSubtle overflow-hidden">
+                  <div class="h-full bg-zinc-400 rounded-full" style="width: 62%"></div>
+                </div>
+                <span class="font-mono text-[10.5px] text-vscode-muted tabular-nums w-[26px] text-right">62%</span>
+              </div>
+            </a>
+          </li>
+        </ul>
+      </section>
+    </main>
+  </aside>
+
+  <script>
+    // Section 1 collapse toggle
+    const inputToggle = document.getElementById('input-error-toggle');
+    const inputBody = document.getElementById('input-error-body');
+    const inputChevron = document.getElementById('input-error-chevron');
+    if (inputToggle && inputBody && inputChevron) {
+      inputToggle.addEventListener('click', () => {
+        const expanded = inputToggle.getAttribute('aria-expanded') === 'true';
+        inputToggle.setAttribute('aria-expanded', String(!expanded));
+        inputBody.hidden = expanded;
+        inputChevron.style.transform = expanded ? 'rotate(-90deg)' : 'rotate(0deg)';
+      });
+    }
+
+    // Section 2 prompt & fingerprint disclosure
+    const promptBtn = document.getElementById('prompt-disclosure-btn');
+    const promptPanel = document.getElementById('prompt-disclosure-panel');
+    const promptChevron = document.getElementById('prompt-disclosure-chevron');
+    if (promptBtn && promptPanel && promptChevron) {
+      promptBtn.addEventListener('click', () => {
+        const expanded = promptBtn.getAttribute('aria-expanded') === 'true';
+        promptBtn.setAttribute('aria-expanded', String(!expanded));
+        promptPanel.hidden = expanded;
+        promptChevron.style.transform = expanded ? 'rotate(0deg)' : 'rotate(90deg)';
+      });
+    }
+
+    // Section 3 Inline / Side-by-Side diff toggle
+    const inlineTab = document.getElementById('diff-mode-inline');
+    const splitTab = document.getElementById('diff-mode-split');
+    const inlineView = document.getElementById('diff-view-inline');
+    const splitView = document.getElementById('diff-view-split');
+    if (inlineTab && splitTab && inlineView && splitView) {
+      const setDiffMode = (mode) => {
+        const isInline = mode === 'inline';
+        inlineTab.setAttribute('aria-selected', String(isInline));
+        splitTab.setAttribute('aria-selected', String(!isInline));
+        inlineTab.className = isInline
+          ? 'px-1.5 py-[2px] rounded-[3px] bg-vscode-card text-zinc-100 font-medium transition-colors'
+          : 'px-1.5 py-[2px] rounded-[3px] text-vscode-muted hover:text-zinc-200 transition-colors';
+        splitTab.className = !isInline
+          ? 'px-1.5 py-[2px] rounded-[3px] bg-vscode-card text-zinc-100 font-medium transition-colors'
+          : 'px-1.5 py-[2px] rounded-[3px] text-vscode-muted hover:text-zinc-200 transition-colors';
+        inlineView.hidden = !isInline;
+        splitView.hidden = isInline;
+      };
+      inlineTab.addEventListener('click', () => setDiffMode('inline'));
+      splitTab.addEventListener('click', () => setDiffMode('split'));
+    }
+
+    // Copy diff button feedback
+    const copyBtn = document.getElementById('copy-diff-btn');
+    if (copyBtn) {
+      copyBtn.addEventListener('click', () => {
+        const diffText = '- pool = 10\n+ pool = 50\n+ timeout = 30\n+ retry = 3';
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(diffText).catch(() => {});
+        }
+        copyBtn.classList.add('text-emerald-400', 'border-emerald-500/40');
+        setTimeout(() => {
+          copyBtn.classList.remove('text-emerald-400', 'border-emerald-500/40');
+        }, 1200);
+      });
+    }
+
+    // Apply Patch button feedback
+    const applyBtn = document.getElementById('apply-patch-btn');
+    const applyLabel = document.getElementById('apply-patch-label');
+    if (applyBtn && applyLabel) {
+      applyBtn.addEventListener('click', () => {
+        applyLabel.textContent = 'Patch Applied';
+        applyBtn.classList.remove('bg-vscode-accent', 'hover:bg-vscode-accentHover');
+        applyBtn.classList.add('bg-emerald-600', 'border-emerald-500');
+        setTimeout(() => {
+          applyLabel.textContent = 'Apply Patch';
+          applyBtn.classList.add('bg-vscode-accent', 'hover:bg-vscode-accentHover');
+          applyBtn.classList.remove('bg-emerald-600', 'border-emerald-500');
+        }, 1600);
+      });
+    }
+
+    // Analyze Error button feedback
+    const analyzeBtn = document.getElementById('analyze-btn');
+    const analyzeLabel = document.getElementById('analyze-btn-label');
+    if (analyzeBtn && analyzeLabel) {
+      analyzeBtn.addEventListener('click', () => {
+        analyzeLabel.textContent = 'Analyzing locally…';
+        setTimeout(() => {
+          analyzeLabel.textContent = 'Analyze Error';
+        }, 900);
+      });
+    }
+  </script>
+</body>
+</html>

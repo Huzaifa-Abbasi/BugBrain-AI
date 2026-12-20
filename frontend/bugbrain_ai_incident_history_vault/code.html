@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BugBrain AI — Incident History &amp; Vault</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet"
+  />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            vscode: {
+              bg: '#18181b',
+              panel: '#1e1e1e',
+              card: '#252526',
+              cardHover: '#2a2a2d',
+              border: '#333338',
+              borderSubtle: '#2b2b30',
+              text: '#e4e4e7',
+              muted: '#a1a1aa',
+              dim: '#a1a1aa',
+              accent: '#5e6ad2',
+              accentHover: '#6c78e0',
+              accentBorder: '#7c86ea',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    [hidden] {
+      display: none !important;
+    }
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #18181b;
+      color: #e4e4e7;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    .code-scroll::-webkit-scrollbar {
+      height: 5px;
+      width: 5px;
+    }
+    .code-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .code-scroll::-webkit-scrollbar-thumb {
+      background: #333338;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="bg-vscode-bg text-vscode-text antialiased selection:bg-vscode-accent/30 selection:text-white">
+  <!-- VS Code Activity Bar Side Panel (~380px) -->
+  <aside
+    aria-label="BugBrain AI Incident History and Vault"
+    class="w-[380px] max-w-full bg-vscode-panel border-x border-vscode-border flex flex-col text-[12px] leading-[1.45]"
+  >
+    <!-- Top Header Bar (identical shell to BugBrainSidebar) -->
+    <header
+      class="h-[42px] px-3 bg-vscode-bg border-b border-vscode-border flex items-center justify-between gap-2 shrink-0"
+    >
+      <div class="flex items-center gap-2 min-w-0">
+        <!-- Small brain/circuit mark -->
+        <div
+          class="w-[22px] h-[22px] rounded-[5px] bg-vscode-card border border-vscode-border flex items-center justify-center shrink-0 text-[#818cf8]"
+          aria-hidden="true"
+        >
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z" />
+            <path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z" />
+            <path d="M12 5v13" />
+            <circle cx="9" cy="10" r="0.8" fill="currentColor" />
+            <circle cx="15" cy="10" r="0.8" fill="currentColor" />
+            <circle cx="9" cy="14" r="0.8" fill="currentColor" />
+            <circle cx="15" cy="14" r="0.8" fill="currentColor" />
+          </svg>
+        </div>
+        <span class="font-semibold text-[12.5px] tracking-[-0.01em] text-zinc-100 whitespace-nowrap">
+          BugBrain AI
+        </span>
+        <span
+          class="inline-flex items-center gap-1 px-1.5 py-[2px] rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-400 text-[10px] font-medium tracking-[-0.01em] whitespace-nowrap"
+          title="100% offline inference · zero network egress"
+        >
+          <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+            <rect x="9.5" y="10" width="5" height="4" rx="0.8" />
+            <path d="M10.5 10V8.5a1.5 1.5 0 0 1 3 0V10" />
+          </svg>
+          Local · Zero-Egress
+        </span>
+      </div>
+
+      <!-- Right: Ollama status dot + settings gear + overflow menu -->
+      <div class="flex items-center gap-1 shrink-0">
+        <div
+          class="flex items-center justify-center w-6 h-6 rounded-[4px] hover:bg-vscode-card transition-colors"
+          title="Ollama connected (llama3.1:8b-instruct · local)"
+        >
+          <span class="w-[7px] h-[7px] rounded-full bg-emerald-400 ring-2 ring-emerald-400/20"></span>
+        </div>
+        <button
+          type="button"
+          class="w-6 h-6 rounded-[4px] flex items-center justify-center text-vscode-muted hover:text-zinc-100 hover:bg-vscode-card transition-colors"
+          aria-label="Extension Settings"
+          title="Extension Settings"
+        >
+          <svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />
+            <circle cx="12" cy="12" r="3" />
+          </svg>
+        </button>
+        <button
+          type="button"
+          class="w-6 h-6 rounded-[4px] flex items-center justify-center text-vscode-muted hover:text-zinc-100 hover:bg-vscode-card transition-colors"
+          aria-label="More Actions"
+          title="More Actions"
+        >
+          <svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="1" />
+            <circle cx="19" cy="12" r="1" />
+            <circle cx="5" cy="12" r="1" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Sidebar Content -->
+    <main class="p-2.5 flex flex-col gap-2.5">
+      <!-- Section 1 — Vault & Local Index Status Card -->
+      <section
+        aria-labelledby="vault-heading"
+        class="bg-vscode-card border border-vscode-border rounded-[6px] p-2.5 flex flex-col gap-2"
+      >
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5 min-w-0">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-[#818cf8] shrink-0" aria-hidden="true">
+              <ellipse cx="12" cy="5" rx="9" ry="3" />
+              <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5" />
+              <path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3" />
+            </svg>
+            <h1
+              id="vault-heading"
+              class="text-[11px] font-semibold uppercase tracking-[0.04em] text-zinc-300 truncate"
+            >
+              Incident History &amp; Vault
+            </h1>
+          </div>
+          <span class="font-mono text-[10.5px] text-emerald-400 bg-emerald-500/10 border border-emerald-500/25 px-1.5 py-[1px] rounded-[4px] shrink-0">
+            AES-256 Local
+          </span>
+        </div>
+
+        <!-- Compact Vault Metrics -->
+        <div class="grid grid-cols-3 gap-1.5">
+          <div class="bg-vscode-bg border border-vscode-border rounded-[5px] px-2 py-1.5">
+            <div class="text-[10px] text-vscode-muted">Indexed</div>
+            <div class="font-mono text-[11.5px] font-medium text-zinc-100 tabular-nums">1,420</div>
+          </div>
+          <div class="bg-vscode-bg border border-vscode-border rounded-[5px] px-2 py-1.5">
+            <div class="text-[10px] text-vscode-muted">Vault Size</div>
+            <div class="font-mono text-[11.5px] font-medium text-zinc-100 tabular-nums">184 MB</div>
+          </div>
+          <div class="bg-vscode-bg border border-vscode-border rounded-[5px] px-2 py-1.5">
+            <div class="text-[10px] text-vscode-muted">Last Sync</div>
+            <div class="font-mono text-[11.5px] font-medium text-zinc-100 tabular-nums">2m ago</div>
+          </div>
+        </div>
+
+        <!-- Vault Action Row -->
+        <div class="flex items-center gap-1.5">
+          <button
+            type="button"
+            id="reindex-btn"
+            class="flex-1 h-[28px] px-2.5 rounded-[5px] bg-vscode-bg hover:bg-vscode-cardHover border border-vscode-border text-zinc-200 font-medium text-[11.5px] flex items-center justify-center gap-1.5 transition-colors"
+          >
+            <svg width="11.5" height="11.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+              <path d="M3 3v5h5" />
+              <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+              <path d="M16 16h5v5" />
+            </svg>
+            <span id="reindex-label">Re-index Vault</span>
+          </button>
+          <button
+            type="button"
+            class="flex-1 h-[28px] px-2.5 rounded-[5px] bg-vscode-accent hover:bg-vscode-accentHover border border-vscode-accentBorder/60 text-white font-medium text-[11.5px] flex items-center justify-center gap-1.5 transition-colors"
+          >
+            <svg width="11.5" height="11.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 5v14" />
+              <path d="M5 12h14" />
+            </svg>
+            Import Bundle
+          </button>
+        </div>
+      </section>
+
+      <!-- Section 2 — Search & Source Filter -->
+      <section aria-label="Filter incidents" class="flex flex-col gap-1.5">
+        <div class="relative">
+          <svg
+            width="12"
+            height="12"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="absolute left-2.5 top-1/2 -translate-y-1/2 text-vscode-muted pointer-events-none"
+            aria-hidden="true"
+          >
+            <circle cx="11" cy="11" r="8" />
+            <path d="m21 21-4.3-4.3" />
+          </svg>
+          <input
+            type="text"
+            id="incident-search"
+            placeholder="Search #ID, stack trace, or SHA-256…"
+            aria-label="Search incidents"
+            class="w-full h-[30px] pl-7 pr-2.5 rounded-[5px] bg-vscode-bg border border-vscode-border text-[11.5px] font-mono text-zinc-100 placeholder:text-vscode-muted focus:outline-none focus:border-vscode-accent focus-visible:ring-1 focus-visible:ring-vscode-accent"
+          />
+        </div>
+
+        <div class="flex items-center gap-1 overflow-x-auto code-scroll" role="tablist" aria-label="Source filter">
+          <button
+            type="button"
+            data-source="all"
+            role="tab"
+            aria-selected="true"
+            class="filter-pill px-2 py-[3px] rounded-[4px] bg-vscode-card border border-vscode-border text-zinc-100 text-[10.5px] font-medium whitespace-nowrap transition-colors"
+          >
+            All (5)
+          </button>
+          <button
+            type="button"
+            data-source="GitLab"
+            role="tab"
+            aria-selected="false"
+            class="filter-pill px-2 py-[3px] rounded-[4px] bg-vscode-bg border border-vscode-border text-vscode-muted hover:text-zinc-200 text-[10.5px] font-medium whitespace-nowrap transition-colors"
+          >
+            GitLab
+          </button>
+          <button
+            type="button"
+            data-source="Cloudflare"
+            role="tab"
+            aria-selected="false"
+            class="filter-pill px-2 py-[3px] rounded-[4px] bg-vscode-bg border border-vscode-border text-vscode-muted hover:text-zinc-200 text-[10.5px] font-medium whitespace-nowrap transition-colors"
+          >
+            Cloudflare
+          </button>
+          <button
+            type="button"
+            data-source="PostmortemDB"
+            role="tab"
+            aria-selected="false"
+            class="filter-pill px-2 py-[3px] rounded-[4px] bg-vscode-bg border border-vscode-border text-vscode-muted hover:text-zinc-200 text-[10.5px] font-medium whitespace-nowrap transition-colors"
+          >
+            PostmortemDB
+          </button>
+        </div>
+      </section>
+
+      <!-- Section 3 — Incident History List -->
+      <section
+        aria-labelledby="history-list-heading"
+        class="bg-vscode-card border border-vscode-border rounded-[6px] p-2.5 flex flex-col gap-1.5"
+      >
+        <div class="flex items-center justify-between">
+          <h2
+            id="history-list-heading"
+            class="text-[11px] font-semibold uppercase tracking-[0.04em] text-zinc-300"
+          >
+            Stored Incidents
+          </h2>
+          <span id="visible-count" class="text-[10.5px] font-mono text-vscode-muted tabular-nums">
+            5 of 1,420
+          </span>
+        </div>
+
+        <ul id="incident-list" class="flex flex-col divide-y divide-vscode-borderSubtle -mx-1">
+          <!-- Item 1: GL-2847 (expanded by default) -->
+          <li class="incident-row py-1.5 px-1.5 rounded-[4px]" data-source="GitLab" data-search="gl-2847 connectionpoolexhausted db/pool.py gitlab a3f8c2">
+            <button
+              type="button"
+              aria-expanded="true"
+              class="incident-toggle w-full text-left flex items-center justify-between gap-2 group"
+            >
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="font-mono text-[11px] font-medium text-[#818cf8] shrink-0">GL-2847</span>
+                <span class="text-zinc-200 text-[11.5px] font-medium truncate">ConnectionPoolExhausted</span>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span class="px-1.5 py-[1px] rounded-[3px] bg-emerald-500/12 border border-emerald-500/25 text-emerald-400 text-[10px] font-medium">
+                  Patched
+                </span>
+                <span class="font-mono text-[10px] text-vscode-muted tabular-nums">2h</span>
+              </div>
+            </button>
+            <div class="mt-0.5 flex items-center justify-between gap-2 text-[10.5px] text-vscode-muted">
+              <span class="font-mono truncate">db/pool.py:142 · GitLab</span>
+              <span class="font-mono text-emerald-400 tabular-nums shrink-0">94%</span>
+            </div>
+
+            <!-- Inline Expanded Vault Detail -->
+            <div class="incident-detail mt-2 bg-vscode-bg border border-vscode-border rounded-[5px] p-2 flex flex-col gap-1.5">
+              <div class="flex items-center justify-between gap-2 font-mono text-[10px] text-vscode-muted">
+                <span>sha256:#a3f8c2</span>
+                <span>RRF 68ms</span>
+              </div>
+              <p class="text-[11px] leading-[1.45] text-zinc-300">
+                Async worker burst exhausted <code class="font-mono text-[10.5px] text-zinc-100">max_size=10</code>; resolved by raising pool to 50 with 30s timeout.
+              </p>
+              <div class="flex items-center gap-1.5 pt-0.5">
+                <button
+                  type="button"
+                  class="flex-1 h-[24px] px-2 rounded-[4px] bg-vscode-card hover:bg-vscode-cardHover border border-vscode-border text-zinc-100 text-[10.5px] font-medium transition-colors"
+                >
+                  Open in RCA
+                </button>
+                <button
+                  type="button"
+                  class="copy-fp-btn h-[24px] px-2 rounded-[4px] bg-vscode-card hover:bg-vscode-cardHover border border-vscode-border text-vscode-muted hover:text-zinc-100 text-[10.5px] font-mono transition-colors"
+                  data-fp="sha256:a3f8c29e104d7b21"
+                >
+                  Copy SHA
+                </button>
+              </div>
+            </div>
+          </li>
+
+          <!-- Item 2: CF-1203 -->
+          <li class="incident-row py-1.5 px-1.5 rounded-[4px]" data-source="Cloudflare" data-search="cf-1203 upstreamconntimeout edge/proxy.go cloudflare 91b4e0">
+            <button
+              type="button"
+              aria-expanded="false"
+              class="incident-toggle w-full text-left flex items-center justify-between gap-2 group"
+            >
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="font-mono text-[11px] font-medium text-zinc-300 group-hover:text-white shrink-0">CF-1203</span>
+                <span class="text-zinc-200 text-[11.5px] font-medium truncate">UpstreamConnTimeout</span>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span class="px-1.5 py-[1px] rounded-[3px] bg-indigo-500/12 border border-indigo-500/25 text-indigo-300 text-[10px] font-medium">
+                  Resolved
+                </span>
+                <span class="font-mono text-[10px] text-vscode-muted tabular-nums">1d</span>
+              </div>
+            </button>
+            <div class="mt-0.5 flex items-center justify-between gap-2 text-[10.5px] text-vscode-muted">
+              <span class="font-mono truncate">edge/proxy.go:88 · Cloudflare</span>
+              <span class="font-mono text-zinc-300 tabular-nums shrink-0">78%</span>
+            </div>
+            <div class="incident-detail mt-2 bg-vscode-bg border border-vscode-border rounded-[5px] p-2 flex flex-col gap-1.5" hidden>
+              <div class="flex items-center justify-between gap-2 font-mono text-[10px] text-vscode-muted">
+                <span>sha256:#91b4e0</span>
+                <span>RRF 74ms</span>
+              </div>
+              <p class="text-[11px] leading-[1.45] text-zinc-300">
+                Keep-alive idle socket closed before upstream TLS handshake completed; fixed with dialer retry backoff.
+              </p>
+            </div>
+          </li>
+
+          <!-- Item 3: PM-0421 -->
+          <li class="incident-row py-1.5 px-1.5 rounded-[4px]" data-source="PostmortemDB" data-search="pm-0421 postgresdeadlockdetected tx/ledger.sql postmortemdb 4d2c19">
+            <button
+              type="button"
+              aria-expanded="false"
+              class="incident-toggle w-full text-left flex items-center justify-between gap-2 group"
+            >
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="font-mono text-[11px] font-medium text-zinc-300 group-hover:text-white shrink-0">PM-0421</span>
+                <span class="text-zinc-200 text-[11.5px] font-medium truncate">PostgresDeadlockDetected</span>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span class="px-1.5 py-[1px] rounded-[3px] bg-vscode-bg border border-vscode-border text-vscode-muted text-[10px] font-medium">
+                  Archived
+                </span>
+                <span class="font-mono text-[10px] text-vscode-muted tabular-nums">3d</span>
+              </div>
+            </button>
+            <div class="mt-0.5 flex items-center justify-between gap-2 text-[10.5px] text-vscode-muted">
+              <span class="font-mono truncate">tx/ledger.sql:51 · PostmortemDB</span>
+              <span class="font-mono text-vscode-muted tabular-nums shrink-0">62%</span>
+            </div>
+            <div class="incident-detail mt-2 bg-vscode-bg border border-vscode-border rounded-[5px] p-2 flex flex-col gap-1.5" hidden>
+              <div class="flex items-center justify-between gap-2 font-mono text-[10px] text-vscode-muted">
+                <span>sha256:#4d2c19</span>
+                <span>RRF 81ms</span>
+              </div>
+              <p class="text-[11px] leading-[1.45] text-zinc-300">
+                Concurrent batch updates acquired row locks in inverse account_id order; resolved by deterministic ORDER BY.
+              </p>
+            </div>
+          </li>
+
+          <!-- Item 4: RD-0912 -->
+          <li class="incident-row py-1.5 px-1.5 rounded-[4px]" data-source="GitLab" data-search="rd-0912 redisoomcommandrejected cache/session.ts gitlab 7e10a4">
+            <button
+              type="button"
+              aria-expanded="false"
+              class="incident-toggle w-full text-left flex items-center justify-between gap-2 group"
+            >
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="font-mono text-[11px] font-medium text-zinc-300 group-hover:text-white shrink-0">RD-0912</span>
+                <span class="text-zinc-200 text-[11.5px] font-medium truncate">RedisOOMCommandRejected</span>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span class="px-1.5 py-[1px] rounded-[3px] bg-emerald-500/12 border border-emerald-500/25 text-emerald-400 text-[10px] font-medium">
+                  Patched
+                </span>
+                <span class="font-mono text-[10px] text-vscode-muted tabular-nums">6d</span>
+              </div>
+            </button>
+            <div class="mt-0.5 flex items-center justify-between gap-2 text-[10.5px] text-vscode-muted">
+              <span class="font-mono truncate">cache/session.ts:29 · GitLab</span>
+              <span class="font-mono text-vscode-muted tabular-nums shrink-0">58%</span>
+            </div>
+            <div class="incident-detail mt-2 bg-vscode-bg border border-vscode-border rounded-[5px] p-2 flex flex-col gap-1.5" hidden>
+              <div class="flex items-center justify-between gap-2 font-mono text-[10px] text-vscode-muted">
+                <span>sha256:#7e10a4</span>
+                <span>RRF 79ms</span>
+              </div>
+              <p class="text-[11px] leading-[1.45] text-zinc-300">
+                Missing TTL on ephemeral session keys saturated maxmemory; added 3600s EXPIRE and allkeys-lru eviction.
+              </p>
+            </div>
+          </li>
+
+          <!-- Item 5: K8-3310 -->
+          <li class="incident-row py-1.5 px-1.5 rounded-[4px]" data-source="PostmortemDB" data-search="k8-3310 crashloopbackoff deploy/worker.yaml postmortemdb c05f88">
+            <button
+              type="button"
+              aria-expanded="false"
+              class="incident-toggle w-full text-left flex items-center justify-between gap-2 group"
+            >
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="font-mono text-[11px] font-medium text-zinc-300 group-hover:text-white shrink-0">K8-3310</span>
+                <span class="text-zinc-200 text-[11.5px] font-medium truncate">CrashLoopBackOff (137)</span>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span class="px-1.5 py-[1px] rounded-[3px] bg-indigo-500/12 border border-indigo-500/25 text-indigo-300 text-[10px] font-medium">
+                  Resolved
+                </span>
+                <span class="font-mono text-[10px] text-vscode-muted tabular-nums">2w</span>
+              </div>
+            </button>
+            <div class="mt-0.5 flex items-center justify-between gap-2 text-[10.5px] text-vscode-muted">
+              <span class="font-mono truncate">deploy/worker.yaml:19 · PostmortemDB</span>
+              <span class="font-mono text-vscode-muted tabular-nums shrink-0">51%</span>
+            </div>
+            <div class="incident-detail mt-2 bg-vscode-bg border border-vscode-border rounded-[5px] p-2 flex flex-col gap-1.5" hidden>
+              <div class="flex items-center justify-between gap-2 font-mono text-[10px] text-vscode-muted">
+                <span>sha256:#c05f88</span>
+                <span>RRF 85ms</span>
+              </div>
+              <p class="text-[11px] leading-[1.45] text-zinc-300">
+                Container OOMKilled at 512Mi ceiling during PDF ingestion; raised memory limit to 1Gi with streaming parser.
+              </p>
+            </div>
+          </li>
+        </ul>
+      </section>
+    </main>
+  </aside>
+
+  <script>
+    // Expand/collapse incident detail rows
+    document.querySelectorAll('.incident-toggle').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const row = btn.closest('.incident-row');
+        const detail = row ? row.querySelector('.incident-detail') : null;
+        if (!detail) return;
+        const expanded = btn.getAttribute('aria-expanded') === 'true';
+        btn.setAttribute('aria-expanded', String(!expanded));
+        detail.hidden = expanded;
+      });
+    });
+
+    // Source filter pills + search
+    const searchInput = document.getElementById('incident-search');
+    const pills = document.querySelectorAll('.filter-pill');
+    const rows = document.querySelectorAll('.incident-row');
+    const countEl = document.getElementById('visible-count');
+    let activeSource = 'all';
+
+    function applyFilters() {
+      const q = (searchInput ? searchInput.value : '').trim().toLowerCase();
+      let shown = 0;
+      rows.forEach((row) => {
+        const src = row.getAttribute('data-source') || '';
+        const haystack = row.getAttribute('data-search') || '';
+        const matchesSource = activeSource === 'all' || src === activeSource;
+        const matchesQuery = !q || haystack.includes(q);
+        const visible = matchesSource && matchesQuery;
+        row.hidden = !visible;
+        if (visible) shown += 1;
+      });
+      if (countEl) {
+        countEl.textContent = `${shown} of 1,420`;
+      }
+    }
+
+    pills.forEach((pill) => {
+      pill.addEventListener('click', () => {
+        activeSource = pill.getAttribute('data-source') || 'all';
+        pills.forEach((p) => {
+          const selected = p === pill;
+          p.setAttribute('aria-selected', String(selected));
+          p.className = selected
+            ? 'filter-pill px-2 py-[3px] rounded-[4px] bg-vscode-card border border-vscode-border text-zinc-100 text-[10.5px] font-medium whitespace-nowrap transition-colors'
+            : 'filter-pill px-2 py-[3px] rounded-[4px] bg-vscode-bg border border-vscode-border text-vscode-muted hover:text-zinc-200 text-[10.5px] font-medium whitespace-nowrap transition-colors';
+        });
+        applyFilters();
+      });
+    });
+
+    if (searchInput) {
+      searchInput.addEventListener('input', applyFilters);
+    }
+
+    // Copy SHA feedback
+    document.querySelectorAll('.copy-fp-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const fp = btn.getAttribute('data-fp') || '';
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(fp).catch(() => {});
+        }
+        const orig = btn.textContent;
+        btn.textContent = 'Copied';
+        setTimeout(() => {
+          btn.textContent = orig;
+        }, 1200);
+      });
+    });
+
+    // Re-index Vault feedback
+    const reindexBtn = document.getElementById('reindex-btn');
+    const reindexLabel = document.getElementById('reindex-label');
+    if (reindexBtn && reindexLabel) {
+      reindexBtn.addEventListener('click', () => {
+        reindexLabel.textContent = 'Indexing…';
+        setTimeout(() => {
+          reindexLabel.textContent = 'Re-index Vault';
+        }, 900);
+      });
+    }
+  </script>
+</body>
+</html>

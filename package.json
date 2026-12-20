@@ -1,0 +1,189 @@
+{
+  "name": "bugbrain-ai",
+  "displayName": "BugBrain AI",
+  "description": "Privacy-preserving, offline root-cause analysis assistant. Matches live errors against historical postmortems using local vector search and edge AI — zero data leaves your machine.",
+  "version": "0.1.0",
+  "publisher": "bugbrain-ai",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Debuggers",
+    "Other"
+  ],
+  "keywords": [
+    "root-cause-analysis",
+    "debugging",
+    "offline",
+    "privacy",
+    "incident-response",
+    "postmortem",
+    "AI",
+    "local-llm"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "bugbrain.analyzeError",
+        "title": "BugBrain: Analyze Selected Error",
+        "icon": "$(bug)"
+      },
+      {
+        "command": "bugbrain.analyzeTerminal",
+        "title": "BugBrain: Analyze Terminal Output"
+      },
+      {
+        "command": "bugbrain.openSidebar",
+        "title": "BugBrain: Open Sidebar Panel"
+      },
+      {
+        "command": "bugbrain.clearHistory",
+        "title": "BugBrain: Clear Analysis History"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "bugbrain.analyzeError",
+        "key": "ctrl+shift+i",
+        "mac": "cmd+shift+i",
+        "when": "editorTextFocus"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "bugbrain-sidebar",
+          "title": "BugBrain AI",
+          "icon": "resources/bugbrain-icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "bugbrain-sidebar": [
+        {
+          "type": "webview",
+          "id": "bugbrain.sidebarView",
+          "name": "BugBrain AI"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "BugBrain AI",
+      "properties": {
+        "bugbrain.ollamaUrl": {
+          "type": "string",
+          "default": "http://127.0.0.1:11434",
+          "description": "Ollama API base URL (loopback only)."
+        },
+        "bugbrain.generativeModel": {
+          "type": "string",
+          "default": "qwen2.5-coder:1.5b",
+          "description": "Local small language model for RCA generation."
+        },
+        "bugbrain.embeddingModel": {
+          "type": "string",
+          "default": "nomic-embed-text",
+          "description": "Local embedding model for semantic search."
+        },
+        "bugbrain.contextWindow": {
+          "type": "number",
+          "default": 8192,
+          "minimum": 2048,
+          "maximum": 131072,
+          "description": "Context window size (num_ctx) for local Ollama generation."
+        },
+        "bugbrain.retrievalTopK": {
+          "type": "number",
+          "default": 3,
+          "minimum": 1,
+          "maximum": 20,
+          "description": "Number of historical incidents to retrieve."
+        },
+        "bugbrain.minSimilarity": {
+          "type": "number",
+          "default": 0.55,
+          "minimum": 0.0,
+          "maximum": 1.0,
+          "description": "Minimum similarity threshold for incident matches."
+        },
+        "bugbrain.maxTokenBudget": {
+          "type": "number",
+          "default": 3000,
+          "minimum": 500,
+          "maximum": 8000,
+          "description": "Maximum token budget for context assembly."
+        },
+        "bugbrain.temperature": {
+          "type": "number",
+          "default": 0.15,
+          "minimum": 0.0,
+          "maximum": 1.0,
+          "description": "SLM sampling temperature (lower = more deterministic)."
+        },
+        "bugbrain.strictOfflineMode": {
+          "type": "boolean",
+          "default": true,
+          "description": "Block all non-loopback network sockets."
+        },
+        "bugbrain.autoScrubPii": {
+          "type": "boolean",
+          "default": true,
+          "description": "Redact keys, tokens, and IPs pre-prompt."
+        },
+        "bugbrain.localAuditLogOnly": {
+          "type": "boolean",
+          "default": false,
+          "description": "Store SHA-256 prompt hashes in local vault."
+        },
+        "bugbrain.storagePath": {
+          "type": "string",
+          "default": "",
+          "description": "Custom path for local vector/fingerprint stores. Leave empty to use extension storage."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run build",
+    "build": "webpack --mode production",
+    "dev": "webpack --mode development --watch",
+    "compile": "tsc --noEmit",
+    "lint": "eslint src --ext ts",
+    "lint:fix": "eslint src --ext ts --fix",
+    "test": "node ./dist/test/runTest.js",
+    "test:unit": "mocha --require ts-node/register 'src/test/**/*.test.ts'",
+    "package": "vsce package",
+    "clean": "rimraf dist"
+  },
+  "devDependencies": {
+    "@types/mocha": "^10.0.6",
+    "@types/node": "^20.11.0",
+    "@types/sql.js": "^1.4.9",
+    "@types/vscode": "^1.85.0",
+    "@typescript-eslint/eslint-plugin": "^7.0.0",
+    "@typescript-eslint/parser": "^7.0.0",
+    "@vscode/test-electron": "^2.3.8",
+    "@vscode/vsce": "^2.22.0",
+    "copy-webpack-plugin": "^12.0.2",
+    "eslint": "^8.56.0",
+    "mocha": "^10.3.0",
+    "rimraf": "^5.0.5",
+    "sinon": "^17.0.1",
+    "ts-loader": "^9.5.1",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.3.3",
+    "webpack": "^5.89.0",
+    "webpack-cli": "^5.1.4"
+  },
+  "dependencies": {
+    "sql.js": "^1.12.0",
+    "diff": "^5.2.0",
+    "diff2html": "^3.4.0"
+  }
+}
