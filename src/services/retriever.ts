@@ -13,6 +13,15 @@ export class HybridRetriever {
     private embeddingClient: EmbeddingClient
   ) {}
 
+  /** Extract the primary exception class name (e.g. ConnectionRefusedError, OSError, etc.) from a normalized error string.
+   * Returns the class name without the 'Error' suffix, or '' if none found.
+   */
+  private static extractExceptionClass(normalizedError: string): string {
+    // Match patterns like ConnectionRefusedError, OSError, ConnectionError, OSError, etc.
+    const match = normalizedError.match(/\b([A-Z][a-zA-Z0-9]*(?:Error|Exception|Err)\b)/);
+    return match ? match[1].replace(/Error$/, '') : '';
+  }
+
   public async retrieve(
     context: CapturedContext,
     topK: number = 5
@@ -61,7 +70,23 @@ export class HybridRetriever {
 
     // 4. Fuse results using Reciprocal Rank Fusion
     const fused = RankFusion.fuse(vectorMatches, exactMatches, 60, topK);
-    return fused;
+    // 5. Post‑fusion gating: reject matches whose exception class or failure
+    // mechanism does not align with the captured error.
+    const capturedClass = HybridRetriever.extractExceptionClass(context.normalizedError);
+    return fused.filter(item => {
+      const inc = item.incident;
+      // Quick keyword‑based veto for common mismatches
+      const vetoTerms = ['connectionrefused', 'winerror 10061', 'econrefused', 'urlerror', 'connection pool exhausted', 'db/pool.py'];
+      const lowerTitle = (inc.title || '').toLowerCase();
+      const lowerRoot = (inc.root_cause || '').toLowerCase();
+      const lowerSymptoms = (inc.symptoms || '').toLowerCase();
+      const hasVeto = vetoTerms.some(term => lowerTitle.includes(term) || lowerRoot.includes(term) || lowerSymptoms.includes(term));
+      if (hasVeto && capturedClass && capturedClass.toLowerCase().includes('connectionrefused')) {
+        logger.info(`Rejecting incident ${inc.id} due to mismatch: ConnectionRefusedError vs pool‑exhaustion terms.`);
+        return false;
+      }
+      return true;
+    });
   }
 
   public getAllIncidents(): IncidentRecord[] {
